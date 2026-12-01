@@ -1,0 +1,83 @@
+CS_T=0 SO_DLY=10.0
+PKT kind=0 op=ab n=0 | launch->SYNC 590.0 ns | CS low 520.0 ns | SCK 8 | sdi 0 | err 0 | maxgap 60.0 ns
+PKT kind=0 op=06 n=0 | launch->SYNC 590.0 ns | CS low 520.0 ns | SCK 8 | sdi 0 | err 0 | maxgap 60.0 ns
+PKT kind=0 op=04 n=0 | launch->SYNC 590.0 ns | CS low 520.0 ns | SCK 8 | sdi 0 | err 0 | maxgap 60.0 ns
+PKT kind=1 op=05 n=0 | launch->SYNC 1090.0 ns | CS low 1020.0 ns | SCK 16 | sdi 1 | err 0 | maxgap 80.0 ns
+PKT kind=2 op=01 n=0 | launch->SYNC 1070.0 ns | CS low 1000.0 ns | SCK 16 | sdi 0 | err 0 | maxgap 60.0 ns
+PKT kind=3 op=03 n=1 | launch->SYNC 2050.0 ns | CS low 1980.0 ns | SCK 32 | sdi 1 | err 0 | maxgap 80.0 ns
+PKT kind=3 op=03 n=256 | launch->SYNC 124450.0 ns | CS low 124380.0 ns | SCK 2072 | sdi 256 | err 0 | maxgap 80.0 ns
+PKT kind=3 op=03 n=257 | launch->SYNC 124950.0 ns | CS low 124880.0 ns | SCK 2080 | sdi 257 | err 0 | maxgap 80.0 ns
+PKT kind=3 op=03 n=32768 | launch->SYNC 15732750.0 ns | CS low 15732680.0 ns | SCK 262168 | sdi 32768 | err 0 | maxgap 80.0 ns
+PKT kind=4 op=02 n=1 | launch->SYNC 2050.0 ns | CS low 1980.0 ns | SCK 32 | sdi 0 | err 0 | maxgap 80.0 ns
+PKT kind=4 op=02 n=256 | launch->SYNC 124450.0 ns | CS low 124380.0 ns | SCK 2072 | sdi 0 | err 0 | maxgap 80.0 ns
+PKT kind=4 op=02 n=257 | launch->SYNC 124950.0 ns | CS low 124880.0 ns | SCK 2080 | sdi 0 | err 0 | maxgap 80.0 ns
+PKT kind=4 op=02 n=32768 | launch->SYNC 15732750.0 ns | CS low 15732680.0 ns | SCK 262168 | sdi 0 | err 0 | maxgap 80.0 ns
+SCK high min 30.0 low min 30.0 | tCS min 80.0 | tCSS min 60.0 | tCSH(son SCK↑) min 40.0 tCSH(son SCK↓) min 10.0
+SI tSU min 30.0 tH min 30.0 | CS↓'de SCK!=0: 0 | byte sınırı dışı CS↑: 0 | paket içi en uzun SCK boşluğu 80.0 ns
+RESULT OK
+CS_T=1 SO_DLY=10.0
+PKT kind=0 op=ab n=0 | launch->SYNC 830.0 ns | CS low 640.0 ns | SCK 8 | sdi 0 | err 0 | maxgap 60.0 ns
+PKT kind=0 op=06 n=0 | launch->SYNC 830.0 ns | CS low 640.0 ns | SCK 8 | sdi 0 | err 0 | maxgap 60.0 ns
+PKT kind=0 op=04 n=0 | launch->SYNC 830.0 ns | CS low 640.0 ns | SCK 8 | sdi 0 | err 0 | maxgap 60.0 ns
+PKT kind=1 op=05 n=0 | launch->SYNC 1330.0 ns | CS low 1140.0 ns | SCK 16 | sdi 1 | err 0 | maxgap 80.0 ns
+PKT kind=2 op=01 n=0 | launch->SYNC 1310.0 ns | CS low 1120.0 ns | SCK 16 | sdi 0 | err 0 | maxgap 60.0 ns
+PKT kind=3 op=03 n=1 | launch->SYNC 2290.0 ns | CS low 2100.0 ns | SCK 32 | sdi 1 | err 0 | maxgap 80.0 ns
+PKT kind=3 op=03 n=256 | launch->SYNC 124690.0 ns | CS low 124500.0 ns | SCK 2072 | sdi 256 | err 0 | maxgap 80.0 ns
+PKT kind=3 op=03 n=257 | launch->SYNC 125190.0 ns | CS low 125000.0 ns | SCK 2080 | sdi 257 | err 0 | maxgap 80.0 ns
+PKT kind=3 op=03 n=32768 | launch->SYNC 15732990.0 ns | CS low 15732800.0 ns | SCK 262168 | sdi 32768 | err 0 | maxgap 80.0 ns
+PKT kind=4 op=02 n=1 | launch->SYNC 2290.0 ns | CS low 2100.0 ns | SCK 32 | sdi 0 | err 0 | maxgap 80.0 ns
+PKT kind=4 op=02 n=256 | launch->SYNC 124690.0 ns | CS low 124500.0 ns | SCK 2072 | sdi 0 | err 0 | maxgap 80.0 ns
+PKT kind=4 op=02 n=257 | launch->SYNC 125190.0 ns | CS low 125000.0 ns | SCK 2080 | sdi 0 | err 0 | maxgap 80.0 ns
+PKT kind=4 op=02 n=32768 | launch->SYNC 15732990.0 ns | CS low 15732800.0 ns | SCK 262168 | sdi 0 | err 0 | maxgap 80.0 ns
+SCK high min 30.0 low min 30.0 | tCS min 200.0 | tCSS min 120.0 | tCSH(son SCK↑) min 100.0 tCSH(son SCK↓) min 70.0
+SI tSU min 30.0 tH min 30.0 | CS↓'de SCK!=0: 0 | byte sınırı dışı CS↑: 0 | paket içi en uzun SCK boşluğu 80.0 ns
+RESULT OK
+MISO penceresi (CS_T=1): SO_DLY = SCK düşen kenarı (FPGA pini) -> SO değişimi (FPGA pini)
+ SDI_DELAY=00
+  SO_DLY=0 ns -> RESULT OK
+  SO_DLY=5 ns -> RESULT OK
+  SO_DLY=10 ns -> RESULT OK
+  SO_DLY=20 ns -> RESULT OK
+  SO_DLY=25 ns -> RESULT OK
+  SO_DLY=30 ns -> RESULT OK
+  SO_DLY=35 ns -> RESULT OK
+  SO_DLY=39 ns -> RESULT OK
+  SO_DLY=40 ns -> RESULT FAIL (65 hatalı byte)
+  SO_DLY=45 ns -> RESULT FAIL (65 hatalı byte)
+  SO_DLY=49 ns -> RESULT FAIL (65 hatalı byte)
+  SO_DLY=50 ns -> RESULT FAIL (65 hatalı byte)
+  SO_DLY=55 ns -> RESULT FAIL (65 hatalı byte)
+  SO_DLY=59 ns -> RESULT FAIL (65 hatalı byte)
+  SO_DLY=60 ns -> RESULT FAIL (65 hatalı byte)
+ SDI_DELAY=01
+  SO_DLY=0 ns -> RESULT OK
+  SO_DLY=5 ns -> RESULT OK
+  SO_DLY=10 ns -> RESULT OK
+  SO_DLY=20 ns -> RESULT OK
+  SO_DLY=25 ns -> RESULT OK
+  SO_DLY=30 ns -> RESULT OK
+  SO_DLY=35 ns -> RESULT OK
+  SO_DLY=39 ns -> RESULT OK
+  SO_DLY=40 ns -> RESULT OK
+  SO_DLY=45 ns -> RESULT OK
+  SO_DLY=49 ns -> RESULT OK
+  SO_DLY=50 ns -> RESULT FAIL (65 hatalı byte)
+  SO_DLY=55 ns -> RESULT FAIL (65 hatalı byte)
+  SO_DLY=59 ns -> RESULT FAIL (65 hatalı byte)
+  SO_DLY=60 ns -> RESULT FAIL (65 hatalı byte)
+ SDI_DELAY=10
+  SO_DLY=0 ns -> RESULT OK
+  SO_DLY=5 ns -> RESULT OK
+  SO_DLY=10 ns -> RESULT OK
+  SO_DLY=20 ns -> RESULT OK
+  SO_DLY=25 ns -> RESULT OK
+  SO_DLY=30 ns -> RESULT OK
+  SO_DLY=35 ns -> RESULT OK
+  SO_DLY=39 ns -> RESULT OK
+  SO_DLY=40 ns -> RESULT OK
+  SO_DLY=45 ns -> RESULT OK
+  SO_DLY=49 ns -> RESULT OK
+  SO_DLY=50 ns -> RESULT OK
+  SO_DLY=55 ns -> RESULT OK
+  SO_DLY=59 ns -> RESULT OK
+  SO_DLY=60 ns -> RESULT FAIL (65 hatalı byte)
