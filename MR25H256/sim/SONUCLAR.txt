@@ -1,0 +1,111 @@
+MR25H256A driver (mr25h256_drv + mr25h256_top) dogrulama sonuclari - Faz 2 (branch drv/mr25h256)
+Akis: GHDL 4.1 (--std=08, --synth --out=verilog) -> Icarus Verilog 12 (-g2012). Questa: run_questa_mr25h256_drv_vhdl.do
+(bu ortamda Questa yok, kosulmadi). Datasheet: Everspin MR25H256/MR25H256A Rev. 1.5. Onayli arayuz: docs/ANALIZ.md
+(bolum C + C.1 O-1..O-18, Faz 2 notlari E.3). Test pattern IP bu fazda yok.
+
+== 1) Core SHA-256 (common/sim/run_sha_check.sh), basta ve sonda
+  log/sha256_bas.txt (faz basi) = log/sha256_son.txt (faz sonu), sha256_core.txt ile AYNI, SONUC: BASARILI
+  f18ed3e82b865d2ab0b4a897d0a0d03584cf5bad0c0ee0422f0dd81d0c83ac86  vendor/adi/spi_engine_execution.v
+  70868cc989cda94ffe54bed3e99fa86520bc812980564003c7f64621c9233460  vendor/adi/spi_engine_execution_shiftreg.v
+  b78e57872762acf81aa2980c249af1873ed394c4b23aff4b6ef14349110d46b4  rtl/async/spi_exec.vhd
+  35e51b7a7dce4c79442b6c23813e1a30cbc4799a3e6961d8ac56f938529f342c  rtl/async/spi_exec_shiftreg.vhd
+  1ca4b8fcecfd72777cbe654f2033c996410418677dba450649c3f018d0b1dc03  rtl/p1/spi_exec_p1.vhd
+  d750a860bfb4937b2e4277a0bb279ac51fc3ca2d0e823dbfc6d5ad1103a01bd9  rtl/p1/spi_exec_p1_shiftreg.vhd
+  "git diff -- AD7923 HI8436 common": bos (dokunulmadi)
+
+== 2) Senaryo testleri: run_mr25h256_drv_vhdl.sh [T_V] [SDI_DELAY] [SUBSET]   (NEG=1 ortam degiskeni)
+  Uc DUT netlist'i: _s (TPU_US=20, TRDP_US=10; model ayni degerler), _v (varsayilan, gercek 400 us, T02),
+  _n (kisa, DO_WAKE=false; T12b, T21b). T_V = model SCK v -> SO gecerli (tV + kart); T_V-10 ns'den T_V'ye
+  kadar SO 'X' (tHO penceresi). NEG kosesinde 'X' yok (T_HO = T_V): ornekleme eski biti gorur.
+
+  Kosu                                         Sonuc                                        Log
+  T_V  5.0 ns, SDI_DELAY 0                     25/25, zamanlama ihlali 0, SONUC: BASARILI   log/drv_tb_5.0.txt
+  T_V 25.0 ns, SDI_DELAY 0                     25/25, zamanlama ihlali 0, SONUC: BASARILI   log/drv_tb_25.0.txt
+  T_V 25.0 ns, SDI_DELAY 1, alt kume (T26)     10/10, zamanlama ihlali 0, SONUC: BASARILI   log/drv_tb_25.0_sdi1.txt
+  NEGATIF: T_V 45.0 ns (pencere 40 ns)         4/25, SONUC: BASARISIZ (beklenen), exit 1    log/drv_tb_NEG_45.0.txt
+     (INIT varlik testi yanlis status okur -> NO_DEVICE; okuma karsilastirmalari tutmaz; T23 uyusmayan byte > 0)
+
+  Test  Ne kontrol eder                                                                         5 ns / 25 ns
+  T01   reset (clock yokken / varken): CS=1, SCK=0, WP=HOLD=1, durum cikislari 0; start'siz CS yok   PASS
+  T02   gercek tPU/tRDP (u_dutv): ilk CS v rst_n'den 400,12 us; WAKE CS^ -> CS v 400,21 us;
+        frame AB 06 05 04 05 05; ready=1, sr_rdata=00, tek done; start -> done 806,55 us               PASS
+  T03   WRSR 70 / 0C / 80 / 81 / 00 + RDSR; her WRSR 3 ayri CS (06/01/04), sonra WEL=0              PASS
+  T04   WRITE/READ len 1,2,255,256,257,4096 x adres {0x0000, 0x8000-len, rastgele}; frame + TRANSFER
+        sayisi / kelime toplami (ANALIZ D.1), model dizisi, okuma, rd_last, A15=0, WEL=0            PASS
+  T05   bolge sonu 0x7FFF/1, 0x7F00/256: kabul, sarma 0                                           PASS
+  T06   tek CS'de WRITE 32768 (15734,69 us) + READ 32768 (15733,01 us)                            PASS
+  T07   CFG_RANGE (0/0, 0/32769, 7FFF/2, 4000/4001, 1/32768, 0/FFFF) READ ve WRITE: kod 1,
+        done < 100 ns, model hic CS gormedi, wr_ready hic yok, ready degismedi                    PASS
+  T08   busy iken start (4 islem tipi; araya giren WRSR 8C dahil) yok sayildi, tek done           PASS
+  T09   wr_valid bosluklari (0..120 clk + 50 us): SCLK yalniz byte sinirinda durdu (byte ici en
+        uzun SCK boslugu 60 ns), veri dogru, PROG_TO yok                                          PASS
+  T10   WR_UNDERRUN: kod 5 (1049,60 us), core_rst 4 clk, CS byte sinirinda (24+800 bit),
+        ilk 100 byte yazili / gerisi degismedi; kurtarma: start -> ilk CS 0,14 us (tPU yok)         PASS
+  T11   NO_DEVICE: SO=Z + pull-up (FF), Z + pull-down (00), sabit 0, sabit 1, RDSR1 bit4 bozuk (O-6):
+        kod 2, ready=0, wr_ready yok, frame AB 06 05 04 05 (WRDI her durumda), model WEL=0         PASS
+  T12   uykudaki model: DO_WAKE=true kurtarir; DO_WAKE=false (u_dutn) -> kod 2, 4 frame             PASS
+  T13   PROGRESS_TIMEOUT: (a) sync_valid force 0 -> kod 8 (42,59 us), (b) cmd_ready force 0 ->
+        kod 8 (10,07 us), CS hic dusmedi; core_rst 4 clk; kurtarma                                PASS
+  T14   yanlis SYNC id -> kod 9; (b) WAKE paketinde kod 9 + hemen start: ikinci WAKE 10,21 us sonra
+        (tRDP 10 us), model tRDP ihlali 0                                                         PASS
+  T15   beklenmeyen sdi (WRITE, byte 6'nin 4. biti, SCK low) -> kod A; 5 tam byte yazili, yarim byte
+        yazilmamis, yarim byte'li CS +1 (beklenen, DS-5)                                          PASS
+  T16   eksik sdi (READ) -> kod B                                                                 PASS
+  T17   yapisal hata sonrasi start: INIT (tPU yok) + islem                                        PASS
+  T18   reset WRITE ortasinda (byte 101'in 3. biti): CS aninda 1, SCK 0, WP/HOLD 1; 100 byte yazili,
+        yarim byte yazilmamis; reset sonrasi ilk CS v 20,12 us (tPU 20 us)                        PASS
+  T19   reset clock dururken (byte 11'in 5. biti): cikislar clock'suz guvenli; 10 byte yazili          PASS
+  T20   1 clock'luk reset (READ ortasinda): cikislar guvenli, INIT + islem                         PASS
+  T21   power-cycle kancasi: WEL 0, status 70 + 32 KB dizi korundu, tPU ihlali 0;
+        uyurken power-cycle -> standby, DO_WAKE=false INIT basarili (s.12)                       PASS
+  T22   basarili her WRITE/WRSR sonrasi model WEL=0 (kotumser model: WRDI gonderildi)             PASS
+  T23   butun okumalar referansla ayni (5 ve 25 ns kosesi)                                        PASS
+  T24   model zamanlama ihlali 0 (u_mem, u_memv, u_memn)                                          PASS
+  T25   protokol hatasi 0; u_memn yalniz T12b uykuda-komut (beklenen); yarim byte'li CS = 4
+        (T15 abort + T18/T19/T20 reset, hepsi beklenen)                                           PASS
+  T26   (alt kume) SDI_DELAY = 1: T01, T03-T06, T22-T25                                           PASS
+
+  Model ihlal sayilari (5 ns ve 25 ns, ayni):
+    u_mem : fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+            protokol 0 | yarim byte'li CS 4 (beklenen) | uyanik cipe WAKE 18 (DS-1, bilgi)
+    u_memv: hepsi 0.   u_memn: zamanlama 0, protokol 4 = T12b uykuda-komut (beklenen)
+  Olculen min (normal akis, u_memv): SCK periyot 60, tWH 30, tWL 30, tCS 200, tCSS 120, tCSH 100 (son SCK^)
+    / 70 (son SCKv), tSU 30, tH 30 ns. u_mem'deki tCSH min 43/13 ns reset/abort testlerinden (CS'nin SCK v'den
+    13..20 ns sonra kalktigi anlar; sinir 10 ns).
+  Not: T03'teki "son WRSR 1.35 us" satiri son islemi (RDSR) basar; etiket hatali, deger RDSR suresidir.
+
+== 3) Flop kontrolu: run_flop_check.sh                                       log/flop_check.txt
+  83 flop grubu / 406 bit. top 1 + u_drv 39 grup: async reset = rst_n (dogrudan); u_spi + u_shiftreg:
+  rst_n -> p_core_resetn flop'u. Duz posedge clk flop 0, turetilmis async reset 0, baska edge 0.
+  spi_wp_n / spi_hold_n = sabit 1'b1 (flop / mantik yok). SONUC: BASARILI
+
+== 4) Mutation: run_drv_mutation.sh (T_V 25 ns)                              log/drv_mutation.txt
+  M1  WRDI yok                         YAKALANDI  T03-T09 T21 (model WEL = 1)
+  M2  A15 = 1                          YAKALANDI  T04... (model A15 ihlali)
+  M3  TRANSFER bolme siniri -1         YAKALANDI  T04-T07 T18 T20 T24 T25
+  M4  O-6 kontrolu yok                 YAKALANDI  T11 (RDSR1 bit4 bozuk durumu) ...
+  M5  CFG_RANGE siniri +1              YAKALANDI  T07 ...
+  M6  rd_last yok                      YAKALANDI  T04 ...
+  M7  wr bekleme PROG_TO'ya sayiliyor  YAKALANDI  T09 T10 ...
+  M8  core_rst yok                     YAKALANDI  T10 T13 T15 T16 ...
+  M9  WAKE sonrasi tRDP yok            YAKALANDI  T02 T14 T21 T24 (tRDP ihlali)
+  M10 ready reset degeri 1             YAKALANDI  T01 ...
+  M11 READ opcode yanlis               YAKALANDI  T04 ...
+  M12 tPU dolmus reset'leniyor         YAKALANDI  T18 T21 T24 (tPU ihlali)
+  M13 INIT onceki WAKE'in tRDP'sini    YAKALANDI  T14 T24
+      beklemiyor
+  N1  sync reset kopyasi (negatif)     YAKALANDI  T01 T18 T19 T20; flop kontrolu BASARISIZ (40 grup duz flop)
+  SONUC: BASARILI (butun mutation'lar yakalandi, negatif kontrol dogru)
+
+== 5) Faz 2'de bulunan / duzeltilen
+  - Driver: WAKE paketinin CS'si kalktiktan sonra yapisal hata olursa sonraki INIT ikinci WAKE'i tRDP dolmadan
+    gonderiyordu (NEG kosusunda model tRDP ihlali olarak goruldu). Duzeltme: bagimsiz tRDP sayaci (WAKE
+    bitince / WAKE'te hata / rst_n'de yeniden baslar; INIT baslangici bekler). Test T14(b), mutation M13.
+  - TB/model (driver degil): model adres sarmasini son byte sonrasi on-okumada sayiyordu; done sayaci yaris;
+    force gorevleri refactor'de kendini cagiriyordu (NEG'de bellek tasmasi); T15 enjeksiyonu SCK high'a denk
+    gelince tCSH = 0 (abort yolu, ANALIZ.md E.3) -> enjeksiyon SCK low'a hizalandi, beklenti acikca yazildi.
+
+== 6) ANALIZ.md'den sapma / ek (ayrinti ANALIZ.md E.3)
+  - Varlik testi 4 paketin hepsini gonderir (RDSR1 tutmasa da WRDI gider), sonra degerlendirir.
+  - Bagimsiz tRDP sayaci (yukarida).
+  - SDI_DELAY generic'i yalniz top'ta (core generic'i).

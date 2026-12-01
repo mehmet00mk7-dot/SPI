@@ -1,0 +1,144 @@
+tb_mr25h256_drv: T_V = 25.0 ns (T_HO 15.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT tPU = 20 us tRDP = 10 us
+
+--- T01 reset sonrasi cikislar (clock yokken / varken), start'siz SPI trafigi yok
+  PASS  T01 reset sonrasi cikislar, WP/HOLD '1', start'siz SPI trafigi yok
+
+--- T02 ilk start (RDSR), gercek tPU = tRDP = 400 us (u_dutv)
+    start -> done 806.55 us, frame 6:
+      0: op ab bit 8  CS v 430.40 us  CS ^ 431.04 us
+      1: op 06 bit 8  CS v 831.25 us  CS ^ 831.89 us
+      2: op 05 bit 16  CS v 832.09 us  CS ^ 833.23 us
+      3: op 04 bit 8  CS v 833.43 us  CS ^ 834.07 us
+      4: op 05 bit 16  CS v 834.27 us  CS ^ 835.41 us
+      5: op 05 bit 16  CS v 835.61 us  CS ^ 836.75 us
+    err 0 ready 1 sr_rdata 00 done sayisi 1
+    ilk CS dusus 430.40 us (rst_n kalkisindan 400.12 us), WAKE CS^ -> CS v 400.21 us
+  PASS  T02 INIT: tPU boyunca CS yok, WAKE + tRDP, varlik testi, ready, sr_rdata = 00
+
+--- T03 WRSR / RDSR (ilk islem INIT ile)
+    WRSR sureleri: son WRSR 1.35 us
+  PASS  T03 WRSR / RDSR: WREN-WRSR-WRDI ayri CS, sonra WEL = 0, geri okuma
+
+--- T04 WRITE / READ: len 1, 2, 255, 256, 257, 4096; adres 0x0000, sona dayali, rastgele
+    READ 256: 124.72 us (ANALIZ D.2: 124,74)
+    WRITE 4096: 1969.89 us
+    READ 4096: 1968.21 us
+  PASS  T04 WRITE/READ uzunluklar + adresler, TRANSFER bolunmesi, CS byte sinirinda, A15 = 0, WEL = 0
+
+--- T05 bolge sonu: addr + len = 32768 kabul, adres sarmasi yok
+  PASS  T05 bolge sonu (0x7FFF/1, 0x7F00/256), sarma yok
+
+--- T06 tek islemde WRITE 32768 + READ 32768
+    WRITE 32768: 15734.69 us (ANALIZ D.2: 15734,80)
+    READ 32768: 15733.01 us (ANALIZ D.2: 15733,04)
+  PASS  T06 32 KB tek CS araliginda yazma + okuma
+
+--- T07 CFG_RANGE: len 0, len > 32768, addr + len > 32768
+    addr 0000 len 0: kod 1, done 15 ns
+    addr 0000 len 32769: kod 1, done 15 ns
+    addr 7fff len 2: kod 1, done 15 ns
+    addr 4000 len 16385: kod 1, done 15 ns
+    addr 0001 len 32768: kod 1, done 15 ns
+    addr 0000 len 65535: kod 1, done 15 ns
+  PASS  T07 CFG_RANGE -> kod 1, SPI yok, ready degismez; RDSR/WRSR addr/len yok sayar
+
+--- T08 busy iken start yok sayilir (4 islem tipi)
+    op 0: done sayisi 1, err 0, sure 145.85 us
+    op 1: done sayisi 1, err 0, sure 147.53 us
+    op 2: done sayisi 1, err 0, sure 1.35 us
+    op 3: done sayisi 1, err 0, sure 3.02 us
+  PASS  T08 busy iken start yok sayilir
+
+--- T09 wr_valid bosluklari: rastgele 0..120 clk + byte 150 oncesi 50 us
+    WRITE 300 (bosluklu): 243.44 us, model byte ici en uzun SCK boslugu 60.0 ns
+  PASS  T09 SCLK byte sinirinda durur, veri dogru, PROG_TO tetiklenmez
+
+--- T10 WR_UNDERRUN: 100 byte sonra wr_valid kesilir
+      err=1 kod=5 sure 1049.60 us, core_rst 4 clk
+    model WEL = 1 (WRDI gonderilmedi; kotumser model)
+    kurtarma: start -> ilk CS v 0.14 us (tPU tekrarlanmaz)
+  PASS  T10 WR_UNDERRUN: kod 5, core_rst, CS byte sinirinda, yazilan byte'lar kalir, INIT ile kurtarma
+
+--- T11 NO_DEVICE: SO = Z (pull-up / pull-down), sabit 0, sabit 1, RDSR1 bit4 bozuk (O-6)
+      err=1 err_code=2 (beklenen 2), sure 35.22 us
+    durum 0: sr_rdata ff
+      err=1 err_code=2 (beklenen 2), sure 35.22 us
+    durum 1: sr_rdata 00
+      err=1 err_code=2 (beklenen 2), sure 35.22 us
+    durum 2: sr_rdata 00
+      err=1 err_code=2 (beklenen 2), sure 35.22 us
+    durum 3: sr_rdata ff
+      err=1 err_code=2 (beklenen 2), sure 35.22 us
+    durum 4: sr_rdata 00
+  PASS  T11 cip yok (Z/0/1) ve tutarsiz RDSR (O-6) -> kod 2, ready = 0, yazma yok; cip gelince INIT
+
+--- T12 uykuda baslatilan model: DO_WAKE = true kurtarir, DO_WAKE = false -> NO_DEVICE
+    DO_WAKE = false: err 1 kod 2, model uykuda-komut 4 (bu testte beklenen)
+  PASS  T12 uyku: WAKE ile kurtarma (s.12); WAKE'siz driver uyuyan cipi goremez
+
+--- T13 PROGRESS_TIMEOUT: (a) SYNC gelmiyor, (b) core komut kabul etmiyor
+    (a) err 1 kod 8, sure 42.59 us, core_rst 4 clk
+    (b) err 1 kod 8, sure 10.07 us, core_rst 4 clk
+  PASS  T13 core takilmasi -> kod 8 + core_rst + kurtarma
+
+--- T14 yanlis SYNC id -> kod 9; (b) WAKE paketinde hata + hemen yeniden start
+    err 1 kod 9
+    (b) WAKE (hata) CS ^ -> ikinci WAKE CS v: 10.21 us (tRDP 10 us), model tRDP ihlali +0
+  PASS  T14 yanlis SYNC id -> kod 9, kurtarma; WAKE'teki hatadan sonra ikinci WAKE tRDP'yi bekler
+
+--- T15 beklenmeyen sdi (WRITE paketinde, byte ortasinda, SCK low) -> kod A
+    err 1 kod a, abort'ta tamamlanan byte 5, yarim byte'li CS +1
+  PASS  T15 beklenmeyen sdi -> kod A, kurtarma
+
+--- T16 eksik sdi (READ paketinde) -> kod B
+    err 1 kod b
+  PASS  T16 eksik sdi -> kod B
+
+--- T17 yapisal hata sonrasi start: INIT (WAKE + varlik testi, tPU yok) + islem
+    start -> ilk CS v 0.14 us
+  PASS  T17 yapisal hata (5/8/9/A/B) sonrasi INIT + islem basarili
+
+--- T18 reset WRITE burst ortasinda (byte 101'in 3. biti)
+    reset kalkisi -> ilk CS v 20.12 us (tPU 20 us)
+  PASS  T18 reset frame ortasinda: CS aninda high, tamamlanan byte'lar yazili, yarim byte yazilmamis
+
+--- T19 reset clock dururken (WRITE, byte 11'in 5. biti)
+  PASS  T19 reset clock dururken: cikislar clock'suz guvenli
+
+--- T20 1 clock'luk reset (READ ortasinda)
+  PASS  T20 1 clock'luk reset, ardindan INIT + islem
+
+--- T21 power-cycle kancasi: WEL = 0, dizi + status korunur, tPU yeniden
+    (b) err 0 ready 1
+  PASS  T21 power-cycle: WEL 0, dizi/status korunur, tPU yeniden; uyurken power-cycle -> standby
+
+--- T22 WEL kotumser model kaniti
+    basarili WRITE/WRSR sonrasi WEL = 0 kontrolu: 31 islem
+  PASS  T22 her basarili WRITE/WRSR sonrasi model WEL = 0 (WRDI gonderildi)
+
+--- T23 MISO zamanlama kosesi
+    T_V = 25.0 ns, SDI_DELAY = 0: okuma karsilastirmasi 49090 byte, uyusmayan 0
+  PASS  T23 MISO kosesi: butun okumalar referansla ayni
+
+--- T24 model zamanlama ihlalleri
+    model: frame=246 CS-dusus=246 yazilan=48457 okunan=49522 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=4 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=18
+      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 190.0 tCSS 120.0 tCSH(SCK^) 43.0 tCSH(SCKv) 13.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+    model: frame=6 CS-dusus=6 yazilan=0 okunan=0 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=1
+      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+    model: frame=9 CS-dusus=9 yazilan=0 okunan=0 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=4 WEL0-yazma=0 sarma=0 -> toplam 4 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=0
+      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+  PASS  T24 fSCK, tWH/tWL, tCS, tCSS/tCSH, tSU/tH, mod, tPU, tRDP, HOLD, X ihlali = 0
+
+--- T25 komut / CS yapisi
+    yarim byte'li CS: 4 (beklenen 4, T18-T20 reset)
+  PASS  T25 tek komut / CS, bit sayilari, opcode, A15, sarma, WEL0 yazma = 0
+
+TOPLAM: 25 test gecti, 0 kaldi | zamanlama ihlali=0  ->  SONUC: BASARILI
+../tb/tb_mr25h256_drv.v:797: $finish called at 4974569500 (10ps)
+exit=0

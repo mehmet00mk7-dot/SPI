@@ -7,7 +7,8 @@ Paket zamanlamaları `common/rtl/async/spi_exec` netlist'i ile **simülasyonda �
 (core'a dokunulmadı): `docs/analiz/run_olcum.sh` → `docs/analiz/olcum_sonuc.txt`.
 İşlem ve test süreleri bu ölçümlerden `docs/analiz/sure_hesap.py` ile hesaplandı → `docs/analiz/sure_sonuc.txt`.
 
-Bu fazda RTL yazılmadı. Bölüm C'deki "ÖNERİ"ler ve bölüm H onay bekliyor.
+Faz 1 onaylandı (Ö-1…Ö-18 onaylı; Ö-6 NO_DEVICE'a eklendi; Ö-10 byte başına 8 adım olarak değişti;
+K-7: korunacak veri yok, bütün bölge kullanılır). Diğer kart soruları açık listede kalır.
 
 Parça: **MR25H256AMDF** (AEC-Q100 Grade 1, −40…+125 °C, 8-DFN Small Flag, tray; s.20 Tbl 14–15).
 
@@ -357,9 +358,9 @@ DOĞRULAMA (CLAUDE.md standardına ek)
 - **Ö-5 Paket = bir CS çevrimi = bir SPI komutu**, kendi SYNC id'si ile. WRITE işlemi 3 paket
   (WREN, WRITE, WRDI), WRSR işlemi 3 paket, INIT 5 paket (WAKE, WREN, RDSR, WRDI, RDSR).
   Hata olduğunda hangi komutta olduğu net; paket başı ek yük ~0,24 µs (CONFIG + CS_T + SYNC).
-- **Ö-6 Varlık testini güçlendirme (isteğe bağlı).** Onaylı kontrol yalnız WEL bitine bakar. Yüzen
-  (floating) bir MISO rastgele 0x02 / 0x00 okuyabilir. Ek kontrol: iki RDSR değeri WEL dışında **aynı**
-  olmalı (RDSR1 xor RDSR2 = 0x02). Maliyeti yok. Onaylanırsa NO_DEVICE koşuluna eklenir.
+- **Ö-6 Varlık testini güçlendirme (Faz 2'de onaylandı, NO_DEVICE koşuluna eklendi).** Onaylı kontrol
+  yalnız WEL bitine bakar. Yüzen (floating) bir MISO rastgele 0x02 / 0x00 okuyabilir. Ek kontrol: iki RDSR
+  değeri WEL dışında **aynı** olmalı (RDSR1 xor RDSR2 = 0x02). Maliyeti yok.
 - **Ö-7 err_code 0 = hata yok**; 3, 4, 6, 7, C–F rezerve (ileride kullanılırsa tabloya eklenir).
 - **Ö-8 WR_UNDERRUN anı.** Core SDO verisi olmayınca kelime sonunda durur (`wait_for_io`), CS low kalır.
   WR_STALL sayacı yalnız bu durumda (driver'ın wr_data beklediği süre) sayar, PROG_TO sayacı durur.
@@ -369,10 +370,14 @@ DOĞRULAMA (CLAUDE.md standardına ek)
   yazılmadığı tanımsız (AÇIK SORU DS-5). README'de belirtilir.
 
 **Test pattern IP**
-- **Ö-10 LFSR tanımı (Fibonacci, sağa kaydırmalı):** `bit = s(0) xor s(2) xor s(3) xor s(5)`,
-  `s ← bit & s(15 downto 1)` (x^16+x^14+x^13+x^11+1'in standart 0xACE1 gerçeklemesi). Bölgenin i. byte'ı
-  = s_i(7 downto 0), s_0 = seed (0 ise 0xACE1), s_{i+1} = adım(s_i). Dizi **bölge başından** sayılır,
-  BURST sınırlarında kesilmez; her yazma ve okuma geçişinde seed'den yeniden başlar.
+- **Ö-10 LFSR tanımı (Faz 2 onayıyla değişti: byte başına 8 adım).** Tek adım (Fibonacci, sağa
+  kaydırmalı, x^16+x^14+x^13+x^11+1'in standart 0xACE1 gerçeklemesi):
+  `bit = s(0) xor s(2) xor s(3) xor s(5)`, `s ← bit & s(15 downto 1)`.
+  Byte başına **8 adım** ilerlenir: `adım8` = tek adımın 8 kez açılmış kombinasyonel hali (tek clock).
+  s_0 = seed (0 ise 0xACE1), s_{i+1} = adım8(s_i), bölgenin i. byte'ı = **s_{i+1}(7 downto 0)**
+  (8 adım sonraki düşük byte). Gerekçe: tek adımda art arda byte'lar 7 biti paylaşır; 8 adımda her byte
+  8 yeni bit içerir. Dizi **bölge başından** sayılır, BURST sınırlarında kesilmez; her yazma ve okuma
+  geçişinde seed'den yeniden başlar. TB referansı aynı tanımı kullanır.
   WRITE_ONLY ve CHECK_CLEAR'da LFSR seçilirse iki koşuda aynı seed verilmelidir (README).
 - **Ö-11 phase[2:0] kodlaması:** 0 IDLE, 1 P0 (INIT + status), 2 PATTERN_WRITE, 3 PATTERN_CHECK,
   4 CLEAR_WRITE, 5 CLEAR_CHECK, 6 DONE_OK, 7 FAIL/ERR/STOPPED. Ek debug: pat_cur[2:0] (o anki pattern).
@@ -476,13 +481,13 @@ Simülasyonda bu koşu ≈ 16 M clock'tur (dakikalar mertebesinde).
 |---|---|---|
 | IDLE | busy=0. start → op/addr/len/sr_wdata latch, err temizle | READ/WRITE ise CHECK; RDSR/WRSR ise ready ? OP_DISPATCH : INIT_TPU |
 | CHECK | len=0, len>32768, addr+len>32768 | hatalı → DONE (err 1); değilse ready ? OP_DISPATCH : INIT_TPU |
-| INIT_TPU | tPU sayacı dolana kadar bekle (CS high) | DO_WAKE ? INIT_WAKE : INIT_WREN |
+| INIT_TPU | tPU sayacı **ve tRDP sayacı (son WAKE'ten / rst_n'den)** dolana kadar bekle (CS high) (Faz 2) | DO_WAKE ? INIT_WAKE : INIT_WREN |
 | INIT_WAKE | WAKE paketi (PKT alt FSM) | PKT bitti → INIT_TRDP |
-| INIT_TRDP | TRDP_US bekle (CS high) | → INIT_WREN |
+| INIT_TRDP | tRDP sayacı dolana kadar bekle (CS high); sayaç WAKE bitince / WAKE'te hata olunca yeniden başlar (Faz 2) | → INIT_WREN |
 | INIT_WREN | WREN paketi | → INIT_RDSR1 |
-| INIT_RDSR1 | RDSR paketi; sr(1) = 1 olmalı | değilse NODEV; → INIT_WRDI |
+| INIT_RDSR1 | RDSR paketi; değer saklanır (Faz 2: WREN gönderildiği için WRDI her durumda gider, değerlendirme INIT_RDSR2'de) | → INIT_WRDI |
 | INIT_WRDI | WRDI paketi | → INIT_RDSR2 |
-| INIT_RDSR2 | RDSR; sr(1) = 0 olmalı (Ö-6 onaylanırsa ek kontrol); sr_rdata ← sr | değilse NODEV; ready ← 1 → OP_DISPATCH |
+| INIT_RDSR2 | RDSR; sr(1) = 0 ve RDSR1 xor RDSR2 = 0x02 olmalı (Ö-6); sr_rdata ← sr | değilse NODEV; ready ← 1 → OP_DISPATCH |
 | NODEV | ready=0, err_code 2 | → DONE |
 | OP_DISPATCH | op'a göre paket listesi | READ → OP_MAIN(READ); RDSR → OP_MAIN(RDSR); WRITE/WRSR → OP_WREN |
 | OP_WREN | WREN paketi | → OP_MAIN |
@@ -526,6 +531,22 @@ Geçiş listesi (pass list) koşu başında moddan çıkarılır; her geçiş = 
 
 ---
 
+### E.3 Faz 2 uygulama notları (onaylı kararlara ek; davranışı daraltmaz)
+- **Varlık testi dört paketin hepsini gönderir**, sonra değerlendirir: RDSR1 tutmasa da WRDI gider
+  (WREN gönderilmişse WEL açık kalmasın, onaylı kararın WRDI gerekçesiyle aynı). Kod ve ready aynı.
+- **Bağımsız tRDP sayacı** (NEG koşusunda bulunan köşe durumu): WAKE paketinin CS'si kalktıktan sonra
+  yapısal hata olursa (ör. WAKE'in SYNC'i yanlış) ilk tasarımda sonraki start'ın INIT'i ikinci WAKE'i
+  tRDP dolmadan gönderiyordu (s.12 ihlali). Sayaç artık WAKE bitince, WAKE sırasında hata olunca ve
+  rst_n'de yeniden başlar; INIT başlangıcı tPU ile birlikte onu da bekler. Varsayılanlarda
+  (TPU_US = TRDP_US = 400) reset sonrası INIT süresi değişmez. Test: T14(b), mutation M13.
+- **SDI_DELAY** generic'i yalnız `mr25h256_top`'tadır (core generic'i; driver'ın kullanmadığı bir değer).
+  Driver generic listesi: CLKS_PER_US, CLK_DIV, CS_IDX, CS_T, DATA_WIDTH, TPU_US, DO_WAKE, TRDP_US,
+  PROG_TO_CLKS, WR_STALL_CLKS, CORE_RST_CLKS.
+- Yapısal hata byte ortasında core_rst'e denk gelirse (UNEXPECTED_SDI, PROGRESS_TIMEOUT) CS byte
+  ortasında kalkar: modelde tamamlanan byte'lar yazılı, yarım byte yazılmaz (Ö-9, DS-5). T15 bunu
+  SCK low iken enjeksiyonla kontrol eder. SCK high iken denk gelirse CS ↑ ile SCK ↓ aynı anda olur
+  (tCSH = 0 ns, modelde ihlal); bu yalnız abort yolunda olur, normal akışta tCSH ≥ 70 ns.
+
 ## F) Hata kodları
 
 ### F.1 Driver (err_code[3:0])
@@ -533,7 +554,7 @@ Geçiş listesi (pass list) koşu başında moddan çıkarılır; her geçiş = 
 |---|---|---|---|---|---|---|
 | 0 | – | – | hata yok | – | – | – |
 | 1 | CFG_RANGE | konfigürasyon | READ/WRITE'ta len = 0, len > 32768 veya addr + len > 32768. SPI işlemi yok | değişmez | hayır | s.10–11 rollover |
-| 2 | NO_DEVICE | veri | INIT varlık testi: WREN sonrası WEL ≠ 1 veya WRDI sonrası WEL ≠ 0 | 0 | hayır | s.8, s.6 Tbl 3 |
+| 2 | NO_DEVICE | veri | INIT varlık testi: WREN sonrası WEL ≠ 1, WRDI sonrası WEL ≠ 0 veya iki RDSR WEL dışında farklı (Ö-6) | 0 | hayır | s.8, s.6 Tbl 3 |
 | 5 | WR_UNDERRUN | yapısal | WRITE'ta WR_STALL_CLKS boyunca wr_valid yok | 0 | evet | s.5 (clock durabilir) |
 | 8 | PROGRESS_TIMEOUT | yapısal | PROG_TO_CLKS boyunca core handshake'i yok | 0 | evet | core'un timeout'u yok |
 | 9 | SYNC_ID | yapısal | beklenenden farklı SYNC id | 0 | evet | CLAUDE.md |
