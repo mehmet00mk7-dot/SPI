@@ -1,0 +1,27 @@
+always blokları (sensitivity, adet):
+    112 always @(posedge clk or posedge <net>)
+spi_wp_n / spi_hold_n sürücüsü (sabit '1' beklenir):
+  assign spi_wp_n = n949_o;
+  assign spi_hold_n = n950_o;
+  assign spi_wp_n = u_mem_spi_wp_n;
+  assign spi_hold_n = u_mem_spi_hold_n;
+Netlist: flopchk_RUJL6p/net.v | top: mr25h256_test_top
+instance                     flop grubu   bit  async reset kaynağı
+mr25h256_test_top.u_test             29   269  posedge clk or posedge <rst_n (doğrudan, ~rst_n)>
+mr25h256_test_top.u_mem               1     1  posedge clk or posedge <rst_n (doğrudan, ~rst_n)>
+mr25h256_test_top.u_mem.u_drv         39   260  posedge clk or posedge <rst_n (doğrudan, ~rst_n)>
+mr25h256_test_top.u_mem.u_spi         35   101  posedge clk or posedge <rst_n -> p_core_resetn flop'u (mr25h256_test_top.u_mem:n987_q)>
+mr25h256_test_top.u_mem.u_spi.u_shiftreg          8    44  posedge clk or posedge <rst_n -> p_core_resetn flop'u (mr25h256_test_top.u_mem:n987_q)>
+TOPLAM                              112   675
+Düz "always @(posedge clk)" (reset'siz) flop: 0 grup, 0 bit
+Onaylı reset'siz register: yok
+Kaynağı rst_n'ye izlenemeyen / türetilmiş async reset: 0
+Başka edge-sensitive blok: 0 
+Driver / test IP / top flop'larında doğrudan rst_n dışı async reset: 0
+YAPISAL KONTROL: BASARILI
+  mr25h256_top: spi_wp_n <- n949_o = 1'b1
+  mr25h256_test_top: spi_wp_n <- u_mem_spi_wp_n <- u_mem.spi_wp_n: EVET
+  mr25h256_top: spi_hold_n <- n950_o = 1'b1
+  mr25h256_test_top: spi_hold_n <- u_mem_spi_hold_n <- u_mem.spi_hold_n: EVET
+WP/HOLD sabit 1: EVET
+SONUC: BASARILI

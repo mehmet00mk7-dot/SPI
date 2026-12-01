@@ -1,19 +1,21 @@
-M10_ready_reset_degeri: MUTATION YAKALANDI | kalan testler: T01 T02 T11 T12 T14 T18 T19 T20 T21 T23 T24 T25  | zamanlama ihlali=7
-M11_read_opcode: MUTATION YAKALANDI | kalan testler: T04 T05 T06 T08 T09 T10 T13 T16 T17 T18 T19 T20 T21 T23 T25  | zamanlama ihlali=0
-M12_tpu_yok: MUTATION YAKALANDI | kalan testler: T18 T21 T24  | zamanlama ihlali=6
-M13_init_trdp_yok: MUTATION YAKALANDI | kalan testler: T14 T24  | zamanlama ihlali=1
-M1_wrdi_yok: MUTATION YAKALANDI | kalan testler: T03 T04 T05 T06 T07 T08 T09 T21  | zamanlama ihlali=0
-M2_a15_bir: MUTATION YAKALANDI | kalan testler: T04 T05 T06 T08 T09 T10 T17 T18 T19 T20 T21 T25  | zamanlama ihlali=0
-M3_transfer_siniri: MUTATION YAKALANDI | kalan testler: T04 T05 T06 T07 T18 T20 T24 T25  | zamanlama ihlali=10
-M4_o6_kontrol_yok: MUTATION YAKALANDI | kalan testler: T11 T20 T21 T23  | zamanlama ihlali=0
-M5_cfg_range_siniri: MUTATION YAKALANDI | kalan testler: T07 T10 T15 T17 T19 T20 T21 T23 T25  | zamanlama ihlali=0
-M6_rd_last_yok: MUTATION YAKALANDI | kalan testler: T04 T05 T06 T09 T10 T17 T18 T19 T20 T21  | zamanlama ihlali=0
-M7_prog_wr_bekleme: MUTATION YAKALANDI | kalan testler: T09 T10 T21 T23  | zamanlama ihlali=0
-M8_core_rst_yok: MUTATION YAKALANDI | kalan testler: T10 T13 T15 T16 T17 T18 T21 T23 T25  | zamanlama ihlali=0
-M9_trdp_yok: MUTATION YAKALANDI | kalan testler: T02 T14 T21 T24  | zamanlama ihlali=19
-N1_sync_reset: MUTATION YAKALANDI | kalan testler: T01 T18 T19 T20  | zamanlama ihlali=0
+M10_ready_reset_degeri: MUTATION YAKALANDI | kalan testler: T01 T02 T11 T12 T14 T18 T19 T20 T21 T23 T24 T25  | zamanlama ihlali=8
+M11_read_opcode: MUTATION YAKALANDI | kalan testler: T04 T05 T06 T08 T09 T10 T13 T16 T17 T18 T19 T20 T21 T23 T25  | zamanlama ihlali=1
+M12_tpu_yok: MUTATION YAKALANDI | kalan testler: T18 T21 T24  | zamanlama ihlali=7
+M13_init_trdp_yok: MUTATION YAKALANDI | kalan testler: T14 T24  | zamanlama ihlali=2
+M1_wrdi_yok: MUTATION YAKALANDI | kalan testler: T03 T04 T05 T06 T07 T08 T09 T21  | zamanlama ihlali=1
+M2_a15_bir: MUTATION YAKALANDI | kalan testler: T04 T05 T06 T08 T09 T10 T17 T18 T19 T20 T21 T25  | zamanlama ihlali=1
+M3_transfer_siniri: MUTATION YAKALANDI | kalan testler: T04 T05 T06 T07 T18 T20 T24 T25  | zamanlama ihlali=11
+M4_o6_kontrol_yok: MUTATION YAKALANDI | kalan testler: T11 T20 T21 T23  | zamanlama ihlali=1
+M5_cfg_range_siniri: MUTATION YAKALANDI | kalan testler: T07 T10 T15 T17 T19 T20 T21 T23 T25  | zamanlama ihlali=1
+M6_rd_last_yok: MUTATION YAKALANDI | kalan testler: T04 T05 T06 T09 T10 T17 T18 T19 T20 T21  | zamanlama ihlali=1
+M7_prog_wr_bekleme: MUTATION YAKALANDI | kalan testler: T09 T10 T21 T23  | zamanlama ihlali=1
+M8_core_rst_yok: MUTATION YAKALANDI | kalan testler: T10 T13 T15 T16 T17 T18 T21 T23 T24 T25  | zamanlama ihlali=0
+M9_trdp_yok: MUTATION YAKALANDI | kalan testler: T02 T14 T21 T24  | zamanlama ihlali=21
+N1_sync_reset: MUTATION YAKALANDI | kalan testler: T01 T18 T19 T20  | zamanlama ihlali=1
    N1 flop kontrolu: Düz "always @(posedge clk)" (reset'siz) flop: 40 grup, 261 bit YAPISAL KONTROL: BASARISIZ 
 15db0a42b0c48287867f7c796573267216bd58cd5658d37301573e2a764745a7  ../rtl/mr25h256_drv.vhd
+f33f23dd051d7b33ca409d6f214f2fbcc30fa270f4e4d6e39f3fd35d4caab2f8  ../rtl/mr25h256_test_pattern.vhd
+6d3e0b1f7585e988e7d11290eed9d97b39b47ab5ffb8e0393664dabc26f854fa  ../rtl/mr25h256_test_top.vhd
 d6a2351692f5dfd5fd92dd92aa4c5361b340444a9ccf7d00b7889865d3a0ac6b  ../rtl/mr25h256_top.vhd
 SONUC: BASARILI (butun mutation'lar yakalandi, negatif kontrol dogru)
 exit=0

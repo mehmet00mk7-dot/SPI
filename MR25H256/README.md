@@ -5,7 +5,8 @@ CPU'suz FADEC sistemi (Microchip PolarFire) SPI tarafında MR25H256A seri MRAM'i
 1. **`mr25h256_drv`**: generic bellek erişim driver'ı (READ / WRITE / RDSR / WRSR). Belleğin nasıl
    kullanıldığını bilmez. INIT (tPU, WAKE, varlık testi) ve WRITE/WRSR etrafındaki WREN/WRDI'yi
    kendisi yapar. Ortak SPI master core `common/rtl/async/spi_exec` ile çalışır.
-2. **`mr25h256_test_pattern`**: kart testi için driver'ın önüne takılan test IP'si (**sonraki faz**).
+2. **`mr25h256_test_pattern`**: kart testi için driver'ın önüne takılan test IP'si; `mr25h256_test_top`
+   ikisini birleştiren kart test top'u.
 
 MRAM'de kalıcı veri saklanmaz; kart testi yapılır ve test sonunda bölge CLEAR_VALUE ile temizlenir
 (ANALIZ.md C). Datasheet: `docs/datasheet/MR25H256_MR25H256A_Datasheet.pdf` (Rev. 1.5, 3/2018).
@@ -15,8 +16,8 @@ Analiz ve onaylı kararlar: `docs/ANALIZ.md`.
 | Faz | İçerik | Durum |
 |---|---|---|
 | 1 | Datasheet analizi, onaylı kararlar (`docs/ANALIZ.md`) | onaylandı |
-| 2 | Driver RTL + top + model + TB (T01–T26) + flop kontrolü + mutation | bu faz |
-| 3 | Test pattern IP + test_top + TB (T30–T46) | açık |
+| 2 | Driver RTL + top + model + TB (T01–T26) + flop kontrolü + mutation | onaylandı |
+| 3 | Test pattern IP + test_top + TB (T30–T46) + test_top flop kontrolü | bu faz |
 | 4 | Teslim: blok/FSM diyagramları (.drawio), konuşma notları | açık |
 
 ## Dosyalar
@@ -24,10 +25,14 @@ Analiz ve onaylı kararlar: `docs/ANALIZ.md`.
 |---|---|
 | `rtl/mr25h256_drv.vhd` | Driver: control FSM (INIT, işlem paket dizileri, hata), packer, SDO besleyici, SDI alıcı, tPU / tRDP / ilerleme / stall sayaçları |
 | `rtl/mr25h256_top.vhd` | Driver + `spi_exec` + `p_core_resetn`; gnt = '1', sdi_data_ready = sync_ready = '1', WP/HOLD = '1' |
+| `rtl/mr25h256_test_pattern.vhd` | Test IP: P0 status kontrolü, geçiş listesi, generator (0x55/0xAA/ADDR/LFSR/CLR), karşılaştırıcı, bypass mux |
+| `rtl/mr25h256_test_top.vhd` | Test IP + `mr25h256_top` (kart test top'u) |
 | `tb/mr25h256_model.v` | MR25H256 modeli: protokol, status / koruma (Tbl 3–5), uyku, kötümser WEL, AC timing kontrolleri, test kancaları |
 | `tb/tb_mr25h256_drv.v` | Driver testleri T01–T25 (+ T26 SDI_DELAY alt kümesi) |
+| `tb/tb_mr25h256_test.v` | Test IP testleri T30–T46 (TB kendi referansıyla c_pass/c_fail/first_fail hesaplar) |
+| `sim/run_mr25h256_test_vhdl.sh` | GHDL synth → Icarus. `[T_V] [SDI_DELAY] [RTL_DIR]` |
 | `sim/run_mr25h256_drv_vhdl.sh` | GHDL synth → Icarus. `[T_V] [SDI_DELAY] [SUBSET] [RTL_DIR]`, `NEG=1` ortam değişkeni |
-| `sim/run_flop_check.sh`, `sim/check_flops.py` | Netlist flop yapısı + WP/HOLD sabit '1' kontrolü |
+| `sim/run_flop_check.sh`, `sim/check_flops.py` | Netlist flop yapısı + WP/HOLD sabit '1' kontrolü. `[RTL] [DW] [TOP]`, TOP = mr25h256_test_top da |
 | `sim/run_drv_mutation.sh` | 13 mutation + sync reset negatif kontrolü (N1) |
 | `sim/run_questa_mr25h256_drv_vhdl.do` | Questa akışı (VHDL kaynak doğrudan; bu ortamda koşulmadı) |
 | `sim/SONUCLAR.txt`, `sim/log/` | Sonuçlar, SHA-256 kontrol çıktısı |
@@ -100,14 +105,28 @@ Analiz ve onaylı kararlar: `docs/ANALIZ.md`.
   reset) CS byte ortasında kalkar: tamamlanan byte'lar yazılıdır, yarım byte yazılmaz (modelde;
   datasheet "partial or aborted access" der, DS-5). Bu durumda WRDI gönderilmemiştir; WEL açık
   kalabilir, sonraki start'ın INIT'i WRDI ile kapatır.
+- **Abort yolunda tCSH garanti değildir; yalnız core arızasında olur.** core_rst SCK high iken
+  gelirse CS ↑ ile SCK ↓ aynı anda olur (tCSH = 0). Normal akışta tCSH ≥ 70 ns (T15(c)).
 
 ## Doğrulama özeti
 Ayrıntı: `sim/SONUCLAR.txt`. GHDL 4.1 (`--std=08`, `--synth`) → Icarus 12.
-- Senaryo testleri T01–T25: tV = 5 ns ve 25 ns, SDI_DELAY = 1 alt kümesi; NEG köşesi tV = 45 ns
-  (beklenen BASARISIZ). Her testte model zamanlama ihlali 0.
-- Flop kontrolü, mutation (13 + N1), core SHA-256 başta/sonda aynı.
+- Driver T01–T25: tV = 5 ns ve 25 ns 25/25, SDI_DELAY = 1 alt kümesi 10/10; NEG tV = 45 ns
+  BAŞARISIZ (beklenen). Model zamanlama ihlali 0; tek istisna T15(c)'deki beklenen abort tCSH ihlali.
+- Test IP T30–T46: 5 ns ve 25 ns 18/18, NEG BAŞARISIZ (beklenen), ihlal 0.
+  **32 KB FULL / ALL: 161,536 ms** (INIT dahil). c_pass / c_fail / first_fail TB referansıyla birebir.
+- Flop kontrolü (mr25h256_top 83 grup / 406 bit, mr25h256_test_top 112 / 675), mutation (driver 13 + N1,
+  test IP 10 + TN1), core SHA-256 başta/sonda aynı.
+
+## Test pattern IP (özet)
+`mode`: 00 FULL, 01 WRITE_ONLY, 10 CHECK_CLEAR. `pattern_sel`: 000 ALL, 001 0x55, 010 0xAA, 011 ADDR,
+100 LFSR (byte başına 8 adım, seed 0 → 0xACE1). P0: status 0x00 değilse STATUS_FIX'e göre test_err 1 veya
+WRSR 0x00. Çıkışlar: c_pass, c_fail, test_result, busy, done, phase, pat_cur, test_err (1 STATUS_NOT_DEFAULT,
+2 STATUS_FIX_FAIL, 3 DRV_ERR, 4 STOPPED, 5 CFG_INVALID), drv_err_code, first_fail_addr/exp/act.
+Bypass (HAS_BYPASS): test IDLE iken `bypass = 1` → driver ext_* portlarına bağlanır.
+**Bellek içeriği:** WRITE_ONLY test verisini bilerek bırakır (CHECK_CLEAR temizler); stop, sürücü hatası
+veya reset durumunda da bellekte test verisi kalabilir.
 
 ## Açık işler
-- Test pattern IP, test_top, T30–T46 (faz 3). Diyagramlar ve konuşma notları (faz 4).
+- Diyagramlar (.drawio: blok, FSM, paket zamanlaması) ve konuşma notları (faz 4). Questa akışı bu ortamda koşulmadı.
 - Kart soruları ANALIZ.md H: K-1…K-6, K-8…K-10. Datasheet soruları DS-1…DS-7 (DS-1 WAKE'in uyanık
   çipe etkisi kartta denenecek).

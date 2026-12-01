@@ -16,7 +16,7 @@ tb_mr25h256_drv: T_V = 25.0 ns (T_HO 15.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT 
   PASS  T02 INIT: tPU boyunca CS yok, WAKE + tRDP, varlik testi, ready, sr_rdata = 00
 
 --- T03 WRSR / RDSR (ilk islem INIT ile)
-    WRSR sureleri: son WRSR 1.35 us
+    sureler (start -> done): WRSR 3.02 us, RDSR 1.35 us
   PASS  T03 WRSR / RDSR: WREN-WRSR-WRDI ayri CS, sonra WEL = 0, geri okuma
 
 --- T04 WRITE / READ: len 1, 2, 255, 256, 257, 4096; adres 0x0000, sona dayali, rastgele
@@ -88,7 +88,8 @@ tb_mr25h256_drv: T_V = 25.0 ns (T_HO 15.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT 
 
 --- T15 beklenmeyen sdi (WRITE paketinde, byte ortasinda, SCK low) -> kod A
     err 1 kod a, abort'ta tamamlanan byte 5, yarim byte'li CS +1
-  PASS  T15 beklenmeyen sdi -> kod A, kurtarma
+    (c) SCK high: err 1 kod a, tamamlanan byte 3, yarim byte'li CS +1, tCSH ihlali +1 (zamanlama toplam +1)
+  PASS  T15 beklenmeyen sdi -> kod A, kurtarma; (c) SCK high'ta abort: tCSH ihlali 1 (beklenen)
 
 --- T16 eksik sdi (READ paketinde) -> kod B
     err 1 kod b
@@ -121,10 +122,10 @@ tb_mr25h256_drv: T_V = 25.0 ns (T_HO 15.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT 
   PASS  T23 MISO kosesi: butun okumalar referansla ayni
 
 --- T24 model zamanlama ihlalleri
-    model: frame=246 CS-dusus=246 yazilan=48457 okunan=49522 | status 00 WEL 0 uyku 0
-      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
-      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=4 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=18
-      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 190.0 tCSS 120.0 tCSH(SCK^) 43.0 tCSH(SCKv) 13.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+    model: frame=254 CS-dusus=254 yazilan=48460 okunan=49522 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=1 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 1
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=5 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=19
+      olculen min: SCK periyot 60.0 tWH 20.0 tWL 30.0 tCS 190.0 tCSS 120.0 tCSH(SCK^) 20.0 tCSH(SCKv) 0.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
     model: frame=6 CS-dusus=6 yazilan=0 okunan=0 | status 00 WEL 0 uyku 0
       zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
       protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=1
@@ -133,12 +134,13 @@ tb_mr25h256_drv: T_V = 25.0 ns (T_HO 15.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT 
       zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
       protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=4 WEL0-yazma=0 sarma=0 -> toplam 4 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=0
       olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
-  PASS  T24 fSCK, tWH/tWL, tCS, tCSS/tCSH, tSU/tH, mod, tPU, tRDP, HOLD, X ihlali = 0
+    beklenen ihlal: tCSH 1 (T15(c) abort yolu); gerisi 0 olmali
+  PASS  T24 fSCK, tWH/tWL, tCS, tCSS/tCSH, tSU/tH, mod, tPU, tRDP, HOLD, X ihlali = 0 (abort yolu beklenen tCSH haric)
 
 --- T25 komut / CS yapisi
-    yarim byte'li CS: 4 (beklenen 4, T18-T20 reset)
+    yarim byte'li CS: 5 (beklenen 5: T15 / T15(c) abort, T18-T20 reset)
   PASS  T25 tek komut / CS, bit sayilari, opcode, A15, sarma, WEL0 yazma = 0
 
-TOPLAM: 25 test gecti, 0 kaldi | zamanlama ihlali=0  ->  SONUC: BASARILI
-../tb/tb_mr25h256_drv.v:797: $finish called at 4974569500 (10ps)
+TOPLAM: 25 test gecti, 0 kaldi | zamanlama ihlali=1 (beklenen 1)  ->  SONUC: BASARILI
+../tb/tb_mr25h256_drv.v:825: $finish called at 4976646500 (10ps)
 exit=0

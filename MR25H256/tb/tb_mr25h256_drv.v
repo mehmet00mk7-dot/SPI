@@ -190,7 +190,7 @@ module tb_mr25h256_drv;
   end
 
   // ---------------------------------------------------------------- test altyapısı
-  integer n_pass = 0, n_fail = 0, n_wel_chk = 0, n_cmp_bytes = 0, n_part_exp = 0, n_rd_bad = 0;
+  integer n_pass = 0, n_fail = 0, n_wel_chk = 0, n_cmp_bytes = 0, n_part_exp = 0, n_rd_bad = 0, n_tcsh_exp = 0;
   reg tst_ok;
   reg last_err; reg [3:0] last_code; real t_start, t_dur;
   integer fr0, x0, w0, cr0;
@@ -385,8 +385,9 @@ module tb_mr25h256_drv;
     op_chk(2'b11, 0, 0, 8'h0C); op_chk(2'b10, 0, 0, 0); chk(sr_rdata_0 === 8'h0C && u_mem.sr === 8'h0C, "BP = 11");
     op_chk(2'b11, 0, 0, 8'h80); op_chk(2'b10, 0, 0, 0); chk(sr_rdata_0 === 8'h80, "SRWD = 1 (WP high)");
     op_chk(2'b11, 0, 0, 8'h81); op_chk(2'b10, 0, 0, 0); chk(sr_rdata_0 === 8'h81, "SRWD = 1 iken WRSR (WP high, Tbl 5) + bit 0");
-    op_chk(2'b11, 0, 0, 8'h00); op_chk(2'b10, 0, 0, 0); chk(sr_rdata_0 === 8'h00 && u_mem.sr === 8'h00, "status 00");
-    $display("    WRSR sureleri: son WRSR %0.2f us", t_dur / 1000.0);
+    op_chk(2'b11, 0, 0, 8'h00); tf = t_dur;
+    op_chk(2'b10, 0, 0, 0); chk(sr_rdata_0 === 8'h00 && u_mem.sr === 8'h00, "status 00");
+    $display("    sureler (start -> done): WRSR %0.2f us, RDSR %0.2f us", tf / 1000.0, t_dur / 1000.0);
     tend("T03 WRSR / RDSR: WREN-WRSR-WRDI ayri CS, sonra WEL = 0, geri okuma");
 
     // ---------------- T04 / T05
@@ -620,7 +621,32 @@ module tb_mr25h256_drv;
       chk(bad == 0, "tamamlanan byte'lar yazili, yarim byte yazilmamis");
       n_part_exp = n_part_exp + 1;
       op_chk(2'b10, 0, 0, 0);
-      tend("T15 beklenmeyen sdi -> kod A, kurtarma");
+      // (c) enjeksiyon SCK high anında: core_rst CS'yi SCK high iken kaldırır -> tCSH = 0
+      //     (yalnız abort yolu; beklenen ihlal, açıkça sayılır)
+      prep_wr(32); p0 = u_mem.n_partial; tv0 = u_mem.viol_tcsh; j = u_mem.viol_t;
+      fork
+        do_op(2'b01, 15'h0640, 32, 0);
+        begin
+          wcnt = 0; while (!(u_mem.in_frame === 1'b1 && u_mem.opc === 8'h02 && u_mem.bitcnt == 24 + 8 * 3 + 2) && wcnt < WAIT_MAX) begin @(negedge clk); wcnt = wcnt + 1; end
+          if (wcnt >= WAIT_MAX) begin tst_ok = 0; $display("    HATA: beklenen frame gelmedi (zaman asimi)"); end
+          if (wcnt < WAIT_MAX) @(posedge sck_0); @(negedge clk); f_sdi_valid(1'b1); @(negedge clk); r_sdi_valid;
+        end
+      join
+      $display("    (c) SCK high: err %0d kod %h, tamamlanan byte %0d, yarim byte'li CS +%0d, tCSH ihlali +%0d (zamanlama toplam +%0d)",
+               last_err, last_code, u_mem.wb_frame, u_mem.n_partial - p0, u_mem.viol_tcsh - tv0, u_mem.viol_t - j);
+      chk(last_err === 1 && last_code === 4'hA, "(c) kod A");
+      chk(u_mem.viol_tcsh - tv0 == 1 && u_mem.viol_t - j == 1, "(c) tCSH ihlali = 1 (yalniz abort yolu, beklenen)");
+      chk(u_mem.n_partial == p0 + 1 && u_mem.wb_frame == 3, "(c) 3 tam byte + yarim byte'li CS +1 (beklenen)");
+      bad = 0;
+      for (k = 0; k < 32; k = k + 1) begin
+        if (k < 3 && u_mem.mem[15'h0640 + k] !== wexp[k]) bad = bad + 1;
+        if (k >= 3 && u_mem.mem[15'h0640 + k] !== refm[15'h0640 + k]) bad = bad + 1;
+        if (k < 3) refm[15'h0640 + k] = wexp[k];
+      end
+      chk(bad == 0, "(c) tamamlanan byte'lar yazili, yarim byte yazilmamis");
+      n_part_exp = n_part_exp + 1; n_tcsh_exp = n_tcsh_exp + 1;
+      op_chk(2'b10, 0, 0, 0);
+      tend("T15 beklenmeyen sdi -> kod A, kurtarma; (c) SCK high'ta abort: tCSH ihlali 1 (beklenen)");
 
       // ---------------- T16
       tbeg("T16 eksik sdi (READ paketinde) -> kod B");
@@ -775,15 +801,17 @@ module tb_mr25h256_drv;
     tbeg("T24 model zamanlama ihlalleri");
     u_mem.report;
     if (SUBSET == 0) begin u_memv.report; u_memn.report; end
-    chk(u_mem.viol_t == 0 && u_memv.viol_t == 0 && u_memn.viol_t == 0, "zamanlama ihlali 0");
-    tend("T24 fSCK, tWH/tWL, tCS, tCSS/tCSH, tSU/tH, mod, tPU, tRDP, HOLD, X ihlali = 0");
+    chk(u_mem.viol_t == n_tcsh_exp && u_mem.viol_tcsh == n_tcsh_exp && u_memv.viol_t == 0 && u_memn.viol_t == 0,
+        "zamanlama ihlali 0 (beklenen T15(c) abort tCSH haric)");
+    $display("    beklenen ihlal: tCSH %0d (T15(c) abort yolu); gerisi 0 olmali", n_tcsh_exp);
+    tend("T24 fSCK, tWH/tWL, tCS, tCSS/tCSH, tSU/tH, mod, tPU, tRDP, HOLD, X ihlali = 0 (abort yolu beklenen tCSH haric)");
 
     tbeg("T25 komut / CS yapisi");
     chk(u_mem.proto_v == 0, "u_mem protokol hatasi 0");
     chk(u_memv.proto_v == 0, "u_memv protokol hatasi 0");
     chk(u_memn.proto_v == u_memn.viol_sleepcmd, "u_memn: yalniz T12b'deki uykuda-komut (beklenen)");
     chk(u_mem.n_partial == n_part_exp, "yarim byte'li CS yalniz reset testlerinde");
-    $display("    yarim byte'li CS: %0d (beklenen %0d, T18-T20 reset)", u_mem.n_partial, n_part_exp);
+    $display("    yarim byte'li CS: %0d (beklenen %0d: T15 / T15(c) abort, T18-T20 reset)", u_mem.n_partial, n_part_exp);
     tend("T25 tek komut / CS, bit sayilari, opcode, A15, sarma, WEL0 yazma = 0");
 
     if (SUBSET == 1) begin
@@ -792,8 +820,8 @@ module tb_mr25h256_drv;
       tend("T26 SDI_DELAY = 1: T01, T03-T06 gecti");
     end
 
-    $display("\nTOPLAM: %0d test gecti, %0d kaldi | zamanlama ihlali=%0d  ->  SONUC: %0s",
-             n_pass, n_fail, u_mem.viol_t + u_memv.viol_t + u_memn.viol_t, (n_fail == 0) ? "BASARILI" : "BASARISIZ");
+    $display("\nTOPLAM: %0d test gecti, %0d kaldi | zamanlama ihlali=%0d (beklenen %0d)  ->  SONUC: %0s",
+             n_pass, n_fail, u_mem.viol_t + u_memv.viol_t + u_memn.viol_t, n_tcsh_exp, (n_fail == 0) ? "BASARILI" : "BASARISIZ");
     $finish;
   end
 

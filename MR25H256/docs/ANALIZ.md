@@ -546,6 +546,11 @@ Geçiş listesi (pass list) koşu başında moddan çıkarılır; her geçiş = 
   ortasında kalkar: modelde tamamlanan byte'lar yazılı, yarım byte yazılmaz (Ö-9, DS-5). T15 bunu
   SCK low iken enjeksiyonla kontrol eder. SCK high iken denk gelirse CS ↑ ile SCK ↓ aynı anda olur
   (tCSH = 0 ns, modelde ihlal); bu yalnız abort yolunda olur, normal akışta tCSH ≥ 70 ns.
+- **Abort yolunda tCSH garanti değildir; yalnız core arızasında (yapısal hata / core_rst) olur**
+  (Faz 3 kararı: driver değişikliği yok, core takılınca byte sınırı beklenemez). T15(c) bu durumu
+  SCK high anında enjeksiyonla gösterir: kod A, tCSH ihlali = 1, yarım byte'lı CS +1 (açıkça beklenen).
+- Test pattern IP (Faz 3): driver tarafı port grubu `mem_*` adını aldı (debug çıkışı `drv_err_code`
+  onaylı adıyla çakışmasın diye). STATUS_FIX'in WRSR verisi sabit 0x00.
 
 ## F) Hata kodları
 

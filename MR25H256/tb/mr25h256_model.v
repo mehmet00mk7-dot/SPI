@@ -187,6 +187,8 @@ module mr25h256_model #(
           if (t - t_lf < min_tcsh_f) min_tcsh_f = t - t_lf;
           if (t - t_lf < T_CSH) tv(viol_tcsh);
         end
+        // SCK hâlâ high iken CS kalkıyor (SCK ↓ aynı anda veya sonra): tCSH = 0 (olay sırasından bağımsız tek sayım)
+        if (sck === 1'b1) begin min_tcsh_f = 0.0; tv(viol_tcsh); end
         if (bitcnt % 8 != 0) n_partial = n_partial + 1;
         // bit sayısı kontrolü (yarım byte'lı frame'ler ayrıca n_partial)
         case (opc)

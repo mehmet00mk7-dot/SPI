@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # ============================================================================
 # check_flops.py  -  GHDL synth netlist'inde flop yapısı kontrolü (mr25h256_top altı)
-#   (HI8436/sim/check_flops.py'den kopyalanıp uyarlandı: yalnız varsayılan top adı; HI8436
+#   (HI8436/sim/check_flops.py'den kopyalanıp uyarlandı: varsayılan top adı; mr25h256_test_top'ta
+#   p_core_resetn flop'u <top>.u_mem altındadır, test IP (u_test) doğrudan rst_n almalı. HI8436
 #   dosyası değiştirilmedi)
 #
 # Her "always @(posedge clk ...)" bloğu bir flop grubudur. Kontroller:
@@ -114,7 +115,7 @@ for path, (mod, parent, conn) in inst_tab.items():
         desc, chain = trace(path, rst)
         if desc == '~rst_n':
             kind = 'rst_n (doğrudan, ~rst_n)'
-        elif re.fullmatch(r'flop<' + re.escape(top) + r':\w+>\(~rst_n\)\|inv=1', desc):
+        elif re.fullmatch(r'flop<' + re.escape(top) + r'(\.u_mem)?:\w+>\(~rst_n\)\|inv=1', desc):
             kind = "rst_n -> p_core_resetn flop'u (" + desc.split('<')[1].split('>')[0] + ")"
         else:
             kind = 'HATA'
@@ -144,8 +145,9 @@ for b in bad:
     print('   ', b)
 print(f'Başka edge-sensitive blok: {len(other_bad)}', other_bad if other_bad else '')
 # driver ve top'ta reset kaynağı yalnız doğrudan rst_n olmalı
-drv_bad = [r for r in rows if (r[0].endswith('u_drv') or r[0] == top) and r[4] != 'rst_n (doğrudan, ~rst_n)']
-print(f'Driver / top flop\'larında doğrudan rst_n dışı async reset: {len(drv_bad)}')
+drv_bad = [r for r in rows if (r[0].endswith('u_drv') or r[0].endswith('u_test') or r[0] == top or r[0] == top + '.u_mem')
+           and r[4] != 'rst_n (doğrudan, ~rst_n)']
+print(f'Driver / test IP / top flop\'larında doğrudan rst_n dışı async reset: {len(drv_bad)}')
 ok = not plain and not bad and not other_bad and not drv_bad and tot_g > 0
 print('YAPISAL KONTROL:', 'BASARILI' if ok else 'BASARISIZ')
 sys.exit(0 if ok else 1)
