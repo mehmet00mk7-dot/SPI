@@ -633,7 +633,7 @@ ek koşusu (T04, T06 alt kümesi). tPU/tRDP: T02 ve T30 gerçek 400 µs, diğerl
 | T32 | USE_CFG_PORTS true / false (DEF_* vs portlar) | doğru bölge; bölge dışı modelde değişmez |
 | T33 | WRITE_ONLY → model power-cycle + rst_n → CHECK_CLEAR (ADDR ve LFSR) | 1. koşu: sayaçlar 0, test_result 1, modelde pattern; 2. koşu: c_pass = 2 × len, test_result 1, bölge temiz |
 | T34 | CHECK_CLEAR yanlış pattern / yanlış seed | c_fail = referans, test_result 0, first_fail_* = referans; temizleme yine yapılır |
-| T35 | Stuck-at bit kancası (bir hücre, bir bit) FULL ALL | c_fail = referanstaki uyuşmaz okuma sayısı; first_fail_* doğru |
+| T35 | Stuck-at kancası FULL ALL 64 B: stuck-at-0 ve stuck-at-1 × bit 0..7 (16 alt koşu, Faz 4 eki) | her alt koşuda c_fail ve first_fail_* referansla aynı, ilk hatada yalnız stuck bit farklı (karşılaştırıcının her biti) |
 | T36 | Adres aliasing kancası (iki adres aynı hücre) | ADDR pattern yakalar (c_fail > 0, referansla birebir); yalnız 0x55 koşusu yakalayamaz (ADDR'nin gerekçesi) |
 | T37 | Komutlar arası byte bozma kancası (yazma ile okuma arası) | c_fail = 1 (o geçişte), first_fail_* = bozulan adres |
 | T38 | Status ≠ 0: BP=01 / SRWD=1 başlangıç; STATUS_FIX false / true | false: test_err 1, dizi yazılmaz; true: WRSR 0x00, test geçer |

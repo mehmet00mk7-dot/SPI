@@ -439,13 +439,20 @@ module tb_mr25h256_test;
     tend("T34 bozulan byte -> c_fail 1 ve ilk hata adresi; yanlis seed yakalanir; temizleme yapilir");
 
     // ---------------- T35
-    tbeg("T35 stuck-at-1 hucre (0x4010 bit 3), FULL ALL");
-    h_stuck_en = 1; h_stuck_addr = 15'h4010; h_stuck_bit = 3; h_stuck_val = 1; hooks_apply;
-    ref_sync; ref_run(2'b00, 3'b000, 16'h0055, 15'h4000, 64, -1, 0, 0);
-    run_test(2'b00, 3'b000, 16'h0055, 15'h4000, 64); chk_ref;
-    chk(r_fail > 0 && r_ffa == 15'h4010 && r_result === 1'b0, "c_fail referans, ilk hata 0x4010");
+    tbeg("T35 stuck-at-0 / stuck-at-1, bit 0..7 (16 alt kosu), FULL ALL 64 B: karsilastiricinin her biti");
+    for (j = 0; j < 16; j = j + 1) begin
+      h_stuck_en = 1; h_stuck_bit = j % 8; h_stuck_val = j / 8;
+      h_stuck_addr = 15'h4000 + 3 + j * 3;            // her alt koşuda farklı hücre
+      hooks_apply;
+      ref_sync; ref_run(2'b00, 3'b000, 16'h0055 + j, 15'h4000, 64, -1, 0, 0);
+      run_test(2'b00, 3'b000, 16'h0055 + j, 15'h4000, 64);
+      $display("    alt kosu %0d: stuck-at-%0d bit %0d hucre %04h", j, h_stuck_val, h_stuck_bit, h_stuck_addr);
+      chk_ref;
+      chk(r_fail > 0 && r_ffa == h_stuck_addr && r_result === 1'b0, "c_fail > 0 (referans), ilk hata stuck hucre");
+      chk(((r_ffe ^ r_ffx) == (8'h01 << h_stuck_bit)) && r_ffx[h_stuck_bit] == h_stuck_val, "ilk hatada yalniz stuck bit farkli");
+    end
     hooks_clear;
-    tend("T35 stuck-at: c_fail referansla birebir, test_result 0, first_fail_* dogru");
+    tend("T35 stuck-at-0/1 x bit 0..7: c_fail ve first_fail_* her alt kosuda referansla birebir");
 
     // ---------------- T36
     tbeg("T36 adres aliasing (0x5040 -> 0x5000 hucresi): 0x55/0xAA gecer, ADDR/LFSR yakalar");

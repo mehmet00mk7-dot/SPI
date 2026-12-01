@@ -5,7 +5,7 @@ spi_wp_n / spi_hold_n sürücüsü (sabit '1' beklenir):
   assign spi_hold_n = n950_o;
   assign spi_wp_n = u_mem_spi_wp_n;
   assign spi_hold_n = u_mem_spi_hold_n;
-Netlist: flopchk_RUJL6p/net.v | top: mr25h256_test_top
+Netlist: flopchk_IU8s6c/net.v | top: mr25h256_test_top
 instance                     flop grubu   bit  async reset kaynağı
 mr25h256_test_top.u_test             29   269  posedge clk or posedge <rst_n (doğrudan, ~rst_n)>
 mr25h256_test_top.u_mem               1     1  posedge clk or posedge <rst_n (doğrudan, ~rst_n)>
@@ -25,3 +25,4 @@ YAPISAL KONTROL: BASARILI
   mr25h256_test_top: spi_hold_n <- u_mem_spi_hold_n <- u_mem.spi_hold_n: EVET
 WP/HOLD sabit 1: EVET
 SONUC: BASARILI
+exit=0

@@ -1,4 +1,5 @@
-MR25H256A driver + test pattern IP dogrulama sonuclari - Faz 2 (driver) + Faz 3 (test IP) (branch drv/mr25h256)
+MR25H256A driver + test pattern IP dogrulama sonuclari - Faz 2 (driver) + Faz 3 (test IP) + Faz 4 ekleri
+(branch drv/mr25h256). Faz 4 eklerinden sonra butun kosular yeniden yapildi (bu dosyadaki sayilar son koşu).
 Akis: GHDL 4.1 (--std=08, --synth --out=verilog) -> Icarus Verilog 12 (-g2012). Questa: run_questa_mr25h256_drv_vhdl.do
 (bu ortamda Questa yok, kosulmadi). Datasheet: Everspin MR25H256/MR25H256A Rev. 1.5. Onayli arayuz: docs/ANALIZ.md
 (bolum C + C.1 O-1..O-18, uygulama notlari E.3). Faz 3 bolumu: 7..10.
@@ -22,7 +23,8 @@ Akis: GHDL 4.1 (--std=08, --synth --out=verilog) -> Icarus Verilog 12 (-g2012). 
   T_V  5.0 ns, SDI_DELAY 0                     25/25, ihlal 1 (beklenen 1), SONUC: BASARILI  log/drv_tb_5.0.txt
   T_V 25.0 ns, SDI_DELAY 0                     25/25, ihlal 1 (beklenen 1), SONUC: BASARILI  log/drv_tb_25.0.txt
   T_V 25.0 ns, SDI_DELAY 1, alt kume (T26)     10/10, zamanlama ihlali 0, SONUC: BASARILI   log/drv_tb_25.0_sdi1.txt
-  NEGATIF: T_V 45.0 ns (pencere 40 ns)         4/25, SONUC: BASARISIZ (beklenen), exit 1    log/drv_tb_NEG_45.0.txt
+  NEGATIF: T_V 45.0 ns (pencere 40 ns)         3/25, SONUC: BASARISIZ (beklenen), exit 1    log/drv_tb_NEG_45.0.txt
+     (Faz 4: guncel modelle yeniden kosuldu)
      (INIT varlik testi yanlis status okur -> NO_DEVICE; okuma karsilastirmalari tutmaz; T23 uyusmayan byte > 0)
 
   Test  Ne kontrol eder                                                                         5 ns / 25 ns
@@ -145,7 +147,9 @@ olay sirasindan bagimsiz tek sayilir (T15(c) icin).
         CHECK_CLEAR: c_pass 800, test_result 1, bolge 0x00                                        PASS
   T34   WRITE_ONLY ADDR -> power-cycle -> 0x344D ^ 0x10 -> CHECK_CLEAR: c_fail 1, ilk hata 344D/79/69,
         temizleme yapildi; yanlis seed (1 / 2): c_fail 197 = referans                            PASS
-  T35   stuck-at-1 (0x4010 bit 3), FULL ALL 64 B: c_fail 3 = referans, ilk hata 4010/55/5D           PASS
+  T35   [Faz 4] stuck-at-0 ve stuck-at-1 x bit 0..7 (16 alt kosu, her birinde farkli hucre 0x4003..0x4030),
+        FULL ALL 64 B: her alt kosuda c_fail ve first_fail_addr/exp/act referansla ayni (c_fail 1..4),
+        ilk hatada yalniz stuck bit farkli -> karsilastiricinin her biti kanitlandi                PASS
   T36   aliasing 0x5040 -> 0x5000: 0x55 ve 0xAA c_fail 0 (goremez, beklenen); ADDR c_fail 1 (5000/50/10),
         LFSR c_fail 1 (5000/AC/7A) = referans                                                     PASS
   T37   yazma ile okuma arasinda 0x09F4 ^ 0x01 (0xAA): c_fail 1, ilk hata 09F4/AA/AB               PASS
@@ -186,7 +190,9 @@ olay sirasindan bagimsiz tek sayilir (T15(c) icin).
   TM7  bypass mux test sirasinda acik   YAKALANDI  T44 T46
   TM8  first_fail son hatayi tutuyor    YAKALANDI  T34 T35 T43
   TM9  bolge siniri +1                  YAKALANDI  T42
-  TM10 ADDR pattern ust byte xor yok    YAKALANDI  T30 T31 T33 T34 T36 T31b
+  TM10 ADDR pattern ust byte xor yok    YAKALANDI  T30 T31 T33 T34 T35 T36 T31b
+  TM11 [Faz 4] karsilastirici bit 7'yi YAKALANDI  T34 T35 (yeni T35: stuck bit 7 alt kosulari)
+       maskeliyor
   TN1  test IP sync reset (negatif)     YAKALANDI  T45; test_top flop kontrolu BASARISIZ (29 grup duz flop)
   SONUC: BASARILI
 
@@ -194,3 +200,12 @@ olay sirasindan bagimsiz tek sayilir (T15(c) icin).
   - Driver tarafi portlari test IP'de mem_* (debug cikisi drv_err_code onayli adiyla cakismasin diye).
   - STATUS_FIX'in WRSR verisi sabit 0x00 (register degil: STATUS_FIX = false'ta sentez latch sanmasin).
   - TB: fork icindeki faz beklemeleri sinirli (NEG kosusunda test erken bitince asili kalmasin).
+
+== 11) Faz 4 ekleri (teslim oncesi)
+  - T35 16 alt kosuya genisletildi (stuck-at-0/1 x bit 0..7); TM11 mutant'i (karsilastirici bit 7 maskesi) eklendi,
+    yakalandi. Kullanicinin bagimsiz kontrolunde "bit 7 maske" yalniz T34 ile (sans eseri) yakalaniyordu.
+  - Driver NEG kosusu guncel modelle (SCK high iken CS kalkisi tCSH) yeniden kosuldu: 3/25, BASARISIZ (beklenen).
+  - Yeniden kosulanlar: test 5 / 25 ns (18/18), driver 5 / 25 ns (25/25, ihlal 1 = beklenen T15(c)),
+    driver SDI_DELAY = 1 alt kume (10/10), driver NEG, test NEG (3/18), flop kontrolu (iki top), test mutation (11 + TN1).
+    Driver mutation Faz 3 sonunda guncel model ve driver TB ile kosuldu (13 + N1, log/drv_mutation.txt); Faz 4'te
+    driver RTL / driver TB / model degismedi.

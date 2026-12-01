@@ -3,7 +3,7 @@ always blokları (sensitivity, adet):
 spi_wp_n / spi_hold_n sürücüsü (sabit '1' beklenir):
   assign spi_wp_n = n16_o;
   assign spi_hold_n = n17_o;
-Netlist: flopchk_EvwEmq/net.v | top: mr25h256_top
+Netlist: flopchk_5aklRQ/net.v | top: mr25h256_top
 instance                     flop grubu   bit  async reset kaynağı
 mr25h256_top                          1     1  posedge clk or posedge <rst_n (doğrudan, ~rst_n)>
 mr25h256_top.u_drv                   39   260  posedge clk or posedge <rst_n (doğrudan, ~rst_n)>
@@ -20,3 +20,4 @@ YAPISAL KONTROL: BASARILI
   mr25h256_top: spi_hold_n <- n17_o = 1'b1
 WP/HOLD sabit 1: EVET
 SONUC: BASARILI
+exit=0

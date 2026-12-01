@@ -38,6 +38,8 @@ muts = {
                             "          if true then\n            ff_seen <= '1';")],
  # TM9: aralık kontrolü start + len = 32769'u kabul ediyor
  'TM9_cfg_siniri': [(P, "cfg_len = 0 or s > to_unsigned(32768, 17) then", "cfg_len = 0 or s > to_unsigned(32769, 17) then")],
+ # TM11: karşılaştırıcı bit 7'yi maskeliyor
+ 'TM11_karsilastirici_bit7': [(P, "        if mem_rd_data = gen_data then", "        if mem_rd_data(6 downto 0) = gen_data(6 downto 0) then")],
  # TM10: ADDR pattern'inde üst byte xor'u yok
  'TM10_addr_pattern': [(P, "      when P_ADDR => gen_data <= std_logic_vector(gen_addr(7 downto 0)) xor\n                                 ('0' & std_logic_vector(gen_addr(14 downto 8)));",
                            "      when P_ADDR => gen_data <= std_logic_vector(gen_addr(7 downto 0));")],

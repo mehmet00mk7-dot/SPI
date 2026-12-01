@@ -92,7 +92,7 @@ tb_mr25h256_drv: T_V = 45.0 ns (T_HO 45.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT 
     HATA: TRANSFER sayisi / kelime toplami (D.1)
       TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
     HATA: ready / busy
-    WRSR sureleri: son WRSR 15.23 us
+    sureler (start -> done): WRSR 15.23 us, RDSR 15.23 us
   FAIL  T03 WRSR / RDSR: WREN-WRSR-WRDI ayri CS, sonra WEL = 0, geri okuma
 
 --- T04 WRITE / READ: len 1, 2, 255, 256, 257, 4096; adres 0x0000, sona dayali, rastgele
@@ -719,7 +719,20 @@ tb_mr25h256_drv: T_V = 45.0 ns (T_HO 45.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT 
     HATA: TRANSFER sayisi / kelime toplami (D.1)
       TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
     HATA: ready / busy
-  FAIL  T15 beklenmeyen sdi -> kod A, kurtarma
+    HATA: beklenen frame gelmedi (zaman asimi)
+    (c) SCK high: err 1 kod 2, tamamlanan byte 0, yarim byte'li CS +0, tCSH ihlali +0 (zamanlama toplam +0)
+    HATA: (c) kod A
+    HATA: (c) tCSH ihlali = 1 (yalniz abort yolu, beklenen)
+    HATA: (c) 3 tam byte + yarim byte'li CS +1 (beklenen)
+    HATA: (c) tamamlanan byte'lar yazili, yarim byte yazilmamis
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+  FAIL  T15 beklenmeyen sdi -> kod A, kurtarma; (c) SCK high'ta abort: tCSH ihlali 1 (beklenen)
 
 --- T16 eksik sdi (READ paketinde) -> kod B
     err 1 kod b
@@ -751,9 +764,9 @@ tb_mr25h256_drv: T_V = 45.0 ns (T_HO 45.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT 
       frame 5, beklenen 6
     HATA: TRANSFER sayisi / kelime toplami (D.1)
       TRANSFER 7 (beklenen 9), kelime 7 (beklenen 266)
-      okuma farki adres 00002000: xx (beklenen e1)
-      okuma farki adres 00002001: xx (beklenen cd)
-      okuma farki adres 00002002: xx (beklenen e5)
+      okuma farki adres 00002000: xx (beklenen 82)
+      okuma farki adres 00002001: xx (beklenen ab)
+      okuma farki adres 00002002: xx (beklenen 2a)
     HATA: okuma verisi / rd_valid sayisi / rd_last
       rd_valid 0 (beklenen 256), rd_last 0
     HATA: ready / busy
@@ -770,9 +783,9 @@ tb_mr25h256_drv: T_V = 45.0 ns (T_HO 45.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT 
       frame 5, beklenen 6
     HATA: TRANSFER sayisi / kelime toplami (D.1)
       TRANSFER 7 (beklenen 9), kelime 7 (beklenen 74)
-      okuma farki adres 00003000: xx (beklenen 6a)
-      okuma farki adres 00003001: xx (beklenen ec)
-      okuma farki adres 00003002: xx (beklenen 41)
+      okuma farki adres 00003000: xx (beklenen 9a)
+      okuma farki adres 00003001: xx (beklenen 76)
+      okuma farki adres 00003002: xx (beklenen d0)
     HATA: okuma verisi / rd_valid sayisi / rd_last
       rd_valid 0 (beklenen 64), rd_last 0
     HATA: ready / busy
@@ -827,9 +840,9 @@ tb_mr25h256_drv: T_V = 45.0 ns (T_HO 45.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT 
       frame 5, beklenen 6
     HATA: TRANSFER sayisi / kelime toplami (D.1)
       TRANSFER 7 (beklenen 9), kelime 7 (beklenen 26)
-      okuma farki adres 00004000: xx (beklenen f8)
-      okuma farki adres 00004001: xx (beklenen 5a)
-      okuma farki adres 00004002: xx (beklenen ad)
+      okuma farki adres 00004000: xx (beklenen 5a)
+      okuma farki adres 00004001: xx (beklenen 8b)
+      okuma farki adres 00004002: xx (beklenen 47)
     HATA: okuma verisi / rd_valid sayisi / rd_last
       rd_valid 0 (beklenen 16), rd_last 0
     HATA: ready / busy
@@ -855,9 +868,9 @@ tb_mr25h256_drv: T_V = 45.0 ns (T_HO 45.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT 
   FAIL  T23 MISO kosesi: butun okumalar referansla ayni
 
 --- T24 model zamanlama ihlalleri
-    model: frame=442 CS-dusus=442 yazilan=0 okunan=0 | status 00 WEL 0 uyku 0
+    model: frame=452 CS-dusus=452 yazilan=0 okunan=0 | status 00 WEL 0 uyku 0
       zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
-      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=90
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=92
       olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
     model: frame=5 CS-dusus=5 yazilan=0 okunan=0 | status 00 WEL 0 uyku 0
       zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
@@ -867,13 +880,15 @@ tb_mr25h256_drv: T_V = 45.0 ns (T_HO 45.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT 
       zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
       protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=4 WEL0-yazma=0 sarma=0 -> toplam 4 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=0
       olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
-  PASS  T24 fSCK, tWH/tWL, tCS, tCSS/tCSH, tSU/tH, mod, tPU, tRDP, HOLD, X ihlali = 0
+    HATA: zamanlama ihlali 0 (beklenen T15(c) abort tCSH haric)
+    beklenen ihlal: tCSH 1 (T15(c) abort yolu); gerisi 0 olmali
+  FAIL  T24 fSCK, tWH/tWL, tCS, tCSS/tCSH, tSU/tH, mod, tPU, tRDP, HOLD, X ihlali = 0 (abort yolu beklenen tCSH haric)
 
 --- T25 komut / CS yapisi
     HATA: yarim byte'li CS yalniz reset testlerinde
-    yarim byte'li CS: 0 (beklenen 4, T18-T20 reset)
+    yarim byte'li CS: 0 (beklenen 5: T15 / T15(c) abort, T18-T20 reset)
   FAIL  T25 tek komut / CS, bit sayilari, opcode, A15, sarma, WEL0 yazma = 0
 
-TOPLAM: 4 test gecti, 21 kaldi | zamanlama ihlali=0  ->  SONUC: BASARISIZ
-../tb/tb_mr25h256_drv.v:797: $finish called at 1444965500 (10ps)
+TOPLAM: 3 test gecti, 22 kaldi | zamanlama ihlali=0 (beklenen 1)  ->  SONUC: BASARISIZ
+../tb/tb_mr25h256_drv.v:825: $finish called at 1746492500 (10ps)
 exit=1

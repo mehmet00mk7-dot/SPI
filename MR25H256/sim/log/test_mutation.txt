@@ -1,4 +1,5 @@
-TM10_addr_pattern: MUTATION YAKALANDI | kalan testler: T30 T31 T33 T34 T36 T31b 
+TM10_addr_pattern: MUTATION YAKALANDI | kalan testler: T30 T31 T33 T34 T35 T36 T31b 
+TM11_karsilastirici_bit7: MUTATION YAKALANDI | kalan testler: T34 T35 
 TM1_lfsr_tap: MUTATION YAKALANDI | kalan testler: T30 T31 T33 T35 T36 T31b 
 TM2_gen_reset_yok: MUTATION YAKALANDI | kalan testler: T30 T31 T33 T34 T35 T36 T37 T31b T43 T44 
 TM3_c_fail_yok: MUTATION YAKALANDI | kalan testler: T34 T35 T36 T37 T43 
