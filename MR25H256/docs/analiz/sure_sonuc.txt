@@ -1,0 +1,14 @@
+Islem sureleri (us, OVH dahil / haric):
+  READ     1:       2.34 /       2.29   WRITE     1:       4.10 /       3.95
+  READ   256:     124.74 /     124.69   WRITE   256:     126.50 /     126.35
+  READ   257:     125.24 /     125.19   WRITE   257:     127.00 /     126.85
+  READ 32768:   15733.04 /   15732.99   WRITE 32768:   15734.80 /   15734.65
+  RDSR 1.38/1.33  WRSR 3.12/2.97
+  INIT ilk (tPU+WAKE): 805.40  yapisal hata sonrasi: 405.40  DO_WAKE=false: 4.52
+FULL / ALL / 32768 B / BURST=256: gecis(yaz+oku)=32.159 ms, toplam=161.60 ms (INIT dahil), INIT haric 160.79 ms
+   karsilastirma sayisi c_pass = 163840
+FULL / ALL / 32768 B / BURST=32768: gecis(yaz+oku)=31.468 ms, toplam=158.15 ms (INIT dahil), INIT haric 157.34 ms
+   karsilastirma sayisi c_pass = 163840
+FULL / tek pattern / 32768: 65.12 ms
+WRITE_ONLY 32768: 17.00 ms
+CHECK_CLEAR 32768: 48.93 ms

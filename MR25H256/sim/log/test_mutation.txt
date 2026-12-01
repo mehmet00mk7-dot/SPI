@@ -1,0 +1,19 @@
+TM10_addr_pattern: MUTATION YAKALANDI | kalan testler: T30 T31 T33 T34 T35 T36 T31b 
+TM11_karsilastirici_bit7: MUTATION YAKALANDI | kalan testler: T34 T35 
+TM1_lfsr_tap: MUTATION YAKALANDI | kalan testler: T30 T31 T33 T35 T36 T31b 
+TM2_gen_reset_yok: MUTATION YAKALANDI | kalan testler: T30 T31 T33 T34 T35 T36 T37 T31b T43 T44 
+TM3_c_fail_yok: MUTATION YAKALANDI | kalan testler: T34 T35 T36 T37 T43 
+TM4_clear_yok: MUTATION YAKALANDI | kalan testler: T30 T31 T35 T31b 
+TM5_p0_yok: MUTATION YAKALANDI | kalan testler: T38 T39 
+TM6_stop_yok: MUTATION YAKALANDI | kalan testler: T41 
+TM7_bypass_her_zaman: MUTATION YAKALANDI | kalan testler: T44 T46 
+TM8_first_fail_son: MUTATION YAKALANDI | kalan testler: T34 T35 T43 
+TM9_cfg_siniri: MUTATION YAKALANDI | kalan testler: T42 
+TN1_sync_reset: MUTATION YAKALANDI | kalan testler: T45 
+   TN1 flop kontrolu: Düz "always @(posedge clk)" (reset'siz) flop: 29 grup, 269 bit YAPISAL KONTROL: BASARISIZ 
+15db0a42b0c48287867f7c796573267216bd58cd5658d37301573e2a764745a7  ../rtl/mr25h256_drv.vhd
+f33f23dd051d7b33ca409d6f214f2fbcc30fa270f4e4d6e39f3fd35d4caab2f8  ../rtl/mr25h256_test_pattern.vhd
+6d3e0b1f7585e988e7d11290eed9d97b39b47ab5ffb8e0393664dabc26f854fa  ../rtl/mr25h256_test_top.vhd
+d6a2351692f5dfd5fd92dd92aa4c5361b340444a9ccf7d00b7889865d3a0ac6b  ../rtl/mr25h256_top.vhd
+SONUC: BASARILI (butun mutation'lar yakalandi, negatif kontrol dogru)
+exit=0

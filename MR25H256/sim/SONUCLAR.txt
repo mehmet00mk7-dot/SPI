@@ -1,0 +1,211 @@
+MR25H256A driver + test pattern IP dogrulama sonuclari - Faz 2 (driver) + Faz 3 (test IP) + Faz 4 ekleri
+(branch drv/mr25h256). Faz 4 eklerinden sonra butun kosular yeniden yapildi (bu dosyadaki sayilar son koşu).
+Akis: GHDL 4.1 (--std=08, --synth --out=verilog) -> Icarus Verilog 12 (-g2012). Questa: run_questa_mr25h256_drv_vhdl.do
+(bu ortamda Questa yok, kosulmadi). Datasheet: Everspin MR25H256/MR25H256A Rev. 1.5. Onayli arayuz: docs/ANALIZ.md
+(bolum C + C.1 O-1..O-18, uygulama notlari E.3). Faz 3 bolumu: 7..10.
+
+== 1) Core SHA-256 (common/sim/run_sha_check.sh), basta ve sonda
+  log/sha256_bas.txt (faz basi) = log/sha256_son.txt (faz sonu), sha256_core.txt ile AYNI, SONUC: BASARILI
+  f18ed3e82b865d2ab0b4a897d0a0d03584cf5bad0c0ee0422f0dd81d0c83ac86  vendor/adi/spi_engine_execution.v
+  70868cc989cda94ffe54bed3e99fa86520bc812980564003c7f64621c9233460  vendor/adi/spi_engine_execution_shiftreg.v
+  b78e57872762acf81aa2980c249af1873ed394c4b23aff4b6ef14349110d46b4  rtl/async/spi_exec.vhd
+  35e51b7a7dce4c79442b6c23813e1a30cbc4799a3e6961d8ac56f938529f342c  rtl/async/spi_exec_shiftreg.vhd
+  1ca4b8fcecfd72777cbe654f2033c996410418677dba450649c3f018d0b1dc03  rtl/p1/spi_exec_p1.vhd
+  d750a860bfb4937b2e4277a0bb279ac51fc3ca2d0e823dbfc6d5ad1103a01bd9  rtl/p1/spi_exec_p1_shiftreg.vhd
+  "git diff -- AD7923 HI8436 common": bos (dokunulmadi)
+
+== 2) Senaryo testleri: run_mr25h256_drv_vhdl.sh [T_V] [SDI_DELAY] [SUBSET]   (NEG=1 ortam degiskeni)
+  Uc DUT netlist'i: _s (TPU_US=20, TRDP_US=10; model ayni degerler), _v (varsayilan, gercek 400 us, T02),
+  _n (kisa, DO_WAKE=false; T12b, T21b). T_V = model SCK v -> SO gecerli (tV + kart); T_V-10 ns'den T_V'ye
+  kadar SO 'X' (tHO penceresi). NEG kosesinde 'X' yok (T_HO = T_V): ornekleme eski biti gorur.
+
+  Kosu                                         Sonuc                                        Log
+  T_V  5.0 ns, SDI_DELAY 0                     25/25, ihlal 1 (beklenen 1), SONUC: BASARILI  log/drv_tb_5.0.txt
+  T_V 25.0 ns, SDI_DELAY 0                     25/25, ihlal 1 (beklenen 1), SONUC: BASARILI  log/drv_tb_25.0.txt
+  T_V 25.0 ns, SDI_DELAY 1, alt kume (T26)     10/10, zamanlama ihlali 0, SONUC: BASARILI   log/drv_tb_25.0_sdi1.txt
+  NEGATIF: T_V 45.0 ns (pencere 40 ns)         3/25, SONUC: BASARISIZ (beklenen), exit 1    log/drv_tb_NEG_45.0.txt
+     (Faz 4: guncel modelle yeniden kosuldu)
+     (INIT varlik testi yanlis status okur -> NO_DEVICE; okuma karsilastirmalari tutmaz; T23 uyusmayan byte > 0)
+
+  Test  Ne kontrol eder                                                                         5 ns / 25 ns
+  T01   reset (clock yokken / varken): CS=1, SCK=0, WP=HOLD=1, durum cikislari 0; start'siz CS yok   PASS
+  T02   gercek tPU/tRDP (u_dutv): ilk CS v rst_n'den 400,12 us; WAKE CS^ -> CS v 400,21 us;
+        frame AB 06 05 04 05 05; ready=1, sr_rdata=00, tek done; start -> done 806,55 us               PASS
+  T03   WRSR 70 / 0C / 80 / 81 / 00 + RDSR; her WRSR 3 ayri CS (06/01/04), sonra WEL=0;
+        sureler (start -> done) WRSR 3,02 us, RDSR 1,35 us (Faz 3: log etiketi duzeltildi)       PASS
+  T04   WRITE/READ len 1,2,255,256,257,4096 x adres {0x0000, 0x8000-len, rastgele}; frame + TRANSFER
+        sayisi / kelime toplami (ANALIZ D.1), model dizisi, okuma, rd_last, A15=0, WEL=0            PASS
+  T05   bolge sonu 0x7FFF/1, 0x7F00/256: kabul, sarma 0                                           PASS
+  T06   tek CS'de WRITE 32768 (15734,69 us) + READ 32768 (15733,01 us)                            PASS
+  T07   CFG_RANGE (0/0, 0/32769, 7FFF/2, 4000/4001, 1/32768, 0/FFFF) READ ve WRITE: kod 1,
+        done < 100 ns, model hic CS gormedi, wr_ready hic yok, ready degismedi                    PASS
+  T08   busy iken start (4 islem tipi; araya giren WRSR 8C dahil) yok sayildi, tek done           PASS
+  T09   wr_valid bosluklari (0..120 clk + 50 us): SCLK yalniz byte sinirinda durdu (byte ici en
+        uzun SCK boslugu 60 ns), veri dogru, PROG_TO yok                                          PASS
+  T10   WR_UNDERRUN: kod 5 (1049,60 us), core_rst 4 clk, CS byte sinirinda (24+800 bit),
+        ilk 100 byte yazili / gerisi degismedi; kurtarma: start -> ilk CS 0,14 us (tPU yok)         PASS
+  T11   NO_DEVICE: SO=Z + pull-up (FF), Z + pull-down (00), sabit 0, sabit 1, RDSR1 bit4 bozuk (O-6):
+        kod 2, ready=0, wr_ready yok, frame AB 06 05 04 05 (WRDI her durumda), model WEL=0         PASS
+  T12   uykudaki model: DO_WAKE=true kurtarir; DO_WAKE=false (u_dutn) -> kod 2, 4 frame             PASS
+  T13   PROGRESS_TIMEOUT: (a) sync_valid force 0 -> kod 8 (42,59 us), (b) cmd_ready force 0 ->
+        kod 8 (10,07 us), CS hic dusmedi; core_rst 4 clk; kurtarma                                PASS
+  T14   yanlis SYNC id -> kod 9; (b) WAKE paketinde kod 9 + hemen start: ikinci WAKE 10,21 us sonra
+        (tRDP 10 us), model tRDP ihlali 0                                                         PASS
+  T15   beklenmeyen sdi (WRITE, byte 6'nin 4. biti, SCK low) -> kod A; 5 tam byte yazili, yarim byte
+        yazilmamis, yarim byte'li CS +1 (beklenen, DS-5)
+        (c) [Faz 3] enjeksiyon SCK high aninda: kod A, tCSH ihlali = 1 (yalniz abort yolu, ACIKCA BEKLENEN),
+        3 tam byte yazili, yarim byte'li CS +1                                                    PASS
+  T16   eksik sdi (READ) -> kod B                                                                 PASS
+  T17   yapisal hata sonrasi start: INIT (tPU yok) + islem                                        PASS
+  T18   reset WRITE ortasinda (byte 101'in 3. biti): CS aninda 1, SCK 0, WP/HOLD 1; 100 byte yazili,
+        yarim byte yazilmamis; reset sonrasi ilk CS v 20,12 us (tPU 20 us)                        PASS
+  T19   reset clock dururken (byte 11'in 5. biti): cikislar clock'suz guvenli; 10 byte yazili          PASS
+  T20   1 clock'luk reset (READ ortasinda): cikislar guvenli, INIT + islem                         PASS
+  T21   power-cycle kancasi: WEL 0, status 70 + 32 KB dizi korundu, tPU ihlali 0;
+        uyurken power-cycle -> standby, DO_WAKE=false INIT basarili (s.12)                       PASS
+  T22   basarili her WRITE/WRSR sonrasi model WEL=0 (kotumser model: WRDI gonderildi)             PASS
+  T23   butun okumalar referansla ayni (5 ve 25 ns kosesi)                                        PASS
+  T24   model zamanlama ihlali 0 (u_mem, u_memv, u_memn); tek istisna T15(c)'deki beklenen tCSH = 1   PASS
+  T25   protokol hatasi 0; u_memn yalniz T12b uykuda-komut (beklenen); yarim byte'li CS = 4
+        (T15 abort + T18/T19/T20 reset, hepsi beklenen)                                           PASS
+  T26   (alt kume) SDI_DELAY = 1: T01, T03-T06, T22-T25                                           PASS
+
+  Model ihlal sayilari (5 ns ve 25 ns, ayni):
+    u_mem : fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=1 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 1
+            (tCSH 1 = T15(c) abort yolu, beklenen; "TOPLAM ... zamanlama ihlali=1 (beklenen 1)")
+            protokol 0 | yarim byte'li CS 5 (T15, T15(c), T18-T20; beklenen) | uyanik cipe WAKE (DS-1, bilgi)
+    u_memv: hepsi 0.   u_memn: zamanlama 0, protokol 4 = T12b uykuda-komut (beklenen)
+  Olculen min (normal akis, u_memv): SCK periyot 60, tWH 30, tWL 30, tCS 200, tCSS 120, tCSH 100 (son SCK^)
+    / 70 (son SCKv), tSU 30, tH 30 ns. u_mem'deki tCSH min 43/13 ns reset/abort testlerinden (CS'nin SCK v'den
+    13..20 ns sonra kalktigi anlar; sinir 10 ns).
+  Not: T03'teki "son WRSR 1.35 us" satiri son islemi (RDSR) basar; etiket hatali, deger RDSR suresidir.
+
+== 3) Flop kontrolu: run_flop_check.sh                                       log/flop_check.txt
+  83 flop grubu / 406 bit. top 1 + u_drv 39 grup: async reset = rst_n (dogrudan); u_spi + u_shiftreg:
+  rst_n -> p_core_resetn flop'u. Duz posedge clk flop 0, turetilmis async reset 0, baska edge 0.
+  spi_wp_n / spi_hold_n = sabit 1'b1 (flop / mantik yok). SONUC: BASARILI
+
+== 4) Mutation: run_drv_mutation.sh (T_V 25 ns)                              log/drv_mutation.txt
+  M1  WRDI yok                         YAKALANDI  T03-T09 T21 (model WEL = 1)
+  M2  A15 = 1                          YAKALANDI  T04... (model A15 ihlali)
+  M3  TRANSFER bolme siniri -1         YAKALANDI  T04-T07 T18 T20 T24 T25
+  M4  O-6 kontrolu yok                 YAKALANDI  T11 (RDSR1 bit4 bozuk durumu) ...
+  M5  CFG_RANGE siniri +1              YAKALANDI  T07 ...
+  M6  rd_last yok                      YAKALANDI  T04 ...
+  M7  wr bekleme PROG_TO'ya sayiliyor  YAKALANDI  T09 T10 ...
+  M8  core_rst yok                     YAKALANDI  T10 T13 T15 T16 ...
+  M9  WAKE sonrasi tRDP yok            YAKALANDI  T02 T14 T21 T24 (tRDP ihlali)
+  M10 ready reset degeri 1             YAKALANDI  T01 ...
+  M11 READ opcode yanlis               YAKALANDI  T04 ...
+  M12 tPU dolmus reset'leniyor         YAKALANDI  T18 T21 T24 (tPU ihlali)
+  M13 INIT onceki WAKE'in tRDP'sini    YAKALANDI  T14 T24
+      beklemiyor
+  N1  sync reset kopyasi (negatif)     YAKALANDI  T01 T18 T19 T20; flop kontrolu BASARISIZ (40 grup duz flop)
+  SONUC: BASARILI (butun mutation'lar yakalandi, negatif kontrol dogru)
+
+== 5) Faz 2'de bulunan / duzeltilen
+  - Driver: WAKE paketinin CS'si kalktiktan sonra yapisal hata olursa sonraki INIT ikinci WAKE'i tRDP dolmadan
+    gonderiyordu (NEG kosusunda model tRDP ihlali olarak goruldu). Duzeltme: bagimsiz tRDP sayaci (WAKE
+    bitince / WAKE'te hata / rst_n'de yeniden baslar; INIT baslangici bekler). Test T14(b), mutation M13.
+  - TB/model (driver degil): model adres sarmasini son byte sonrasi on-okumada sayiyordu; done sayaci yaris;
+    force gorevleri refactor'de kendini cagiriyordu (NEG'de bellek tasmasi); T15 enjeksiyonu SCK high'a denk
+    gelince tCSH = 0 (abort yolu, ANALIZ.md E.3) -> enjeksiyon SCK low'a hizalandi, beklenti acikca yazildi.
+
+== 6) ANALIZ.md'den sapma / ek (ayrinti ANALIZ.md E.3)
+  - Varlik testi 4 paketin hepsini gonderir (RDSR1 tutmasa da WRDI gider), sonra degerlendirir.
+  - Bagimsiz tRDP sayaci (yukarida).
+  - SDI_DELAY generic'i yalniz top'ta (core generic'i).
+
+==========================================================================================================
+FAZ 3: TEST PATTERN IP (mr25h256_test_pattern + mr25h256_test_top)
+mr25h256_drv.vhd bu fazda DEGISMEDI (sha 15db0a42...). Model: CS, SCK high iken kalkarsa tCSH ihlali
+olay sirasindan bagimsiz tek sayilir (T15(c) icin).
+
+== 7) Senaryo testleri: run_mr25h256_test_vhdl.sh [T_V] [SDI_DELAY]   (NEG=1)
+  Uc DUT: _a varsayilan (USE_CFG_PORTS=false, DEF 0/32768, BURST 256, gercek tPU/tRDP 400 us),
+          _b USE_CFG_PORTS=true, TPU 20 / TRDP 10 us, _c = _b + STATUS_FIX=true, HAS_BYPASS=false, BURST=100.
+  Beklenen c_pass / c_fail / first_fail / son bellek: TB referans motoru (model dizisinin kopyasi + kancalar).
+  Temiz kosularda her yazma gecisinden sonra bolge pattern ile birebir karsilastirilir (snapshot).
+
+  Kosu                         Sonuc                                       Log
+  T_V  5.0 ns                  18/18, zamanlama ihlali 0, SONUC: BASARILI  log/test_tb_5.0.txt
+  T_V 25.0 ns                  18/18, zamanlama ihlali 0, SONUC: BASARILI  log/test_tb_25.0.txt
+  NEGATIF: T_V 45.0 ns         3/18, SONUC: BASARISIZ (beklenen), exit 1   log/test_tb_NEG_45.0.txt
+
+  **32 KB FULL / ALL (T30, INIT dahil, gercek tPU/tRDP): 161,536 ms** (ANALIZ D.3 tahmini 161,6 ms).
+  LFSR (seed 0 -> ACE1, byte basina 8 adim) ilk byte'lar: AC 22 47 37 C4 9D.
+
+  Test  Ne kontrol eder (5 ns ve 25 ns ayni)                                                    Sonuc
+  T30   FULL ALL 32 KB (u_a; portlarda 0x1234/5 varken DEF 0/32768): c_pass 163840, c_fail 0,
+        test_result 1, phase 6, 5 snapshot dogru, bolge tamamen 0x00, model ihlali 0               PASS
+  T31   0x55 (0x1234/700), 0xAA (0x7D00/0x300, 0x7FFF'te biter), ADDR (0x0101/513), LFSR seed 0
+        (0x2000/600), LFSR seed 1D2C (0x7C00/1024, 0x7FFF'te biter), ALL (0x0F00/300); c_pass = 2*len
+        (ALL 5*len), snapshot, bolge disi degismedi (32 KB), sarma 0                               PASS
+  T31b  BURST = 100 (u_c), ALL 0x1111/333 seed 4321: c_pass 1665; generator burst sinirinda kesilmez PASS
+  T32   USE_CFG_PORTS false (T30) / true (T31)                                                   PASS
+  T33   WRITE_ONLY (ALL->ADDR, LFSR BEEF) 400 B: sayaclar 0, test_result 1 -> power-cycle + reset ->
+        CHECK_CLEAR: c_pass 800, test_result 1, bolge 0x00                                        PASS
+  T34   WRITE_ONLY ADDR -> power-cycle -> 0x344D ^ 0x10 -> CHECK_CLEAR: c_fail 1, ilk hata 344D/79/69,
+        temizleme yapildi; yanlis seed (1 / 2): c_fail 197 = referans                            PASS
+  T35   [Faz 4] stuck-at-0 ve stuck-at-1 x bit 0..7 (16 alt kosu, her birinde farkli hucre 0x4003..0x4030),
+        FULL ALL 64 B: her alt kosuda c_fail ve first_fail_addr/exp/act referansla ayni (c_fail 1..4),
+        ilk hatada yalniz stuck bit farkli -> karsilastiricinin her biti kanitlandi                PASS
+  T36   aliasing 0x5040 -> 0x5000: 0x55 ve 0xAA c_fail 0 (goremez, beklenen); ADDR c_fail 1 (5000/50/10),
+        LFSR c_fail 1 (5000/AC/7A) = referans                                                     PASS
+  T37   yazma ile okuma arasinda 0x09F4 ^ 0x01 (0xAA): c_fail 1, ilk hata 09F4/AA/AB               PASS
+  T38   status 04, STATUS_FIX=false: test_err 1, hic WRITE/WRSR yok, status 04 kaldi;
+        STATUS_FIX=true: 04 -> 00 ve 8C (SRWD=1, BP=11) -> 00, WRSR 1 frame, test gecer
+        (WP surekli 1: SRWD=1 iken de status yazilabilir, s.7 Tbl 5 son satir)                    PASS
+  T39   STATUS_FIX_FAIL (model WRSR'yi yok sayar): test_err 2                                     PASS
+  T40   core takilmasi (cmd_ready force 0) yazma gecisinde: test_err 3, drv_err_code 8;
+        cip yok (SO sabit 1): test_err 3, drv_err_code 2                                         PASS
+  T41   stop: yazma burst'unde (son frame WRITE 256 + WRDI), okuma burst'unde (son frame READ 256),
+        INIT sirasinda (INIT + RDSR bitti, yazma yok): test_err 4, done sonrasi SPI yok           PASS
+  T42   mode 11, pattern 101/110/111, len 0, 0x7F00+0x101: test_err 5, done < 100 ns, CS hic yok PASS
+  T43   busy iken 3 start (farkli mod/bolge) yok sayildi, tek done; hatali kosudan sonra yeni start
+        c_fail / first_fail / test_result'u sifirladi                                            PASS
+  T44   bypass: ext WRITE 16 / READ 16 / WRSR 70 + RDSR / WRSR 00 + RDSR; test bypass=1 iken basladi,
+        calisirken bypass ve ext_start yok sayildi (ext_* = 0); ext READ 2000 surerken test start yok
+        sayildi; HAS_BYPASS=false (u_c): ext_start etkisiz, ext_* = 0                             PASS
+  T45   reset test ortasinda (okuma gecisi): butun cikislar aninda reset degerinde, CS 1; yarim byte'li
+        CS +1 (beklenen); ardindan normal kosu                                                   PASS
+  T46   uc modelde zamanlama ve protokol ihlali 0 (yarim byte yalniz T45)                          PASS
+
+  Model (5 ns): u_ma frame 2566, yazilan 163840, okunan 164480, ihlal 0; u_mb ihlal 0 (yarim byte 1, T45);
+  u_mc ihlal 0. Olculen min (u_ma): SCK 60, tWH/tWL 30, tCS 200, tCSS 120, tCSH 100/70, tSU/tH 30 ns.
+
+== 8) Flop kontrolu: run_flop_check.sh ../rtl 8 mr25h256_test_top           log/flop_check_test_top.txt
+  112 flop grubu / 675 bit: u_test 29 grup / 269 bit, u_mem 1, u_mem.u_drv 39 -> rst_n dogrudan;
+  u_mem.u_spi + u_shiftreg -> p_core_resetn flop'u. Duz posedge clk flop 0, turetilmis async reset 0.
+  WP/HOLD: mr25h256_top'ta 1'b1, test_top pinleri u_mem pinlerine dogrudan. SONUC: BASARILI
+  (mr25h256_top icin: log/flop_check.txt, 83 grup / 406 bit, BASARILI)
+
+== 9) Test IP mutation: run_test_mutation.sh (T_V 25 ns)                     log/test_mutation.txt
+  TM1  LFSR tap yanlis                  YAKALANDI  T30 T31 T33 T35 T36 T31b
+  TM2  okumada generator sifirlanmiyor  YAKALANDI  T30 T31 T33-T37 T31b T43 T44
+  TM3  c_fail artmiyor                  YAKALANDI  T34 T35 T36 T37 T43
+  TM4  FULL'de temizleme yok            YAKALANDI  T30 T31 T35 T31b
+  TM5  P0 status kontrolu yok           YAKALANDI  T38 T39
+  TM6  stop yok sayiliyor               YAKALANDI  T41
+  TM7  bypass mux test sirasinda acik   YAKALANDI  T44 T46
+  TM8  first_fail son hatayi tutuyor    YAKALANDI  T34 T35 T43
+  TM9  bolge siniri +1                  YAKALANDI  T42
+  TM10 ADDR pattern ust byte xor yok    YAKALANDI  T30 T31 T33 T34 T35 T36 T31b
+  TM11 [Faz 4] karsilastirici bit 7'yi YAKALANDI  T34 T35 (yeni T35: stuck bit 7 alt kosulari)
+       maskeliyor
+  TN1  test IP sync reset (negatif)     YAKALANDI  T45; test_top flop kontrolu BASARISIZ (29 grup duz flop)
+  SONUC: BASARILI
+
+== 10) Faz 3 notlari
+  - Driver tarafi portlari test IP'de mem_* (debug cikisi drv_err_code onayli adiyla cakismasin diye).
+  - STATUS_FIX'in WRSR verisi sabit 0x00 (register degil: STATUS_FIX = false'ta sentez latch sanmasin).
+  - TB: fork icindeki faz beklemeleri sinirli (NEG kosusunda test erken bitince asili kalmasin).
+
+== 11) Faz 4 ekleri (teslim oncesi)
+  - T35 16 alt kosuya genisletildi (stuck-at-0/1 x bit 0..7); TM11 mutant'i (karsilastirici bit 7 maskesi) eklendi,
+    yakalandi. Kullanicinin bagimsiz kontrolunde "bit 7 maske" yalniz T34 ile (sans eseri) yakalaniyordu.
+  - Driver NEG kosusu guncel modelle (SCK high iken CS kalkisi tCSH) yeniden kosuldu: 3/25, BASARISIZ (beklenen).
+  - Yeniden kosulanlar: test 5 / 25 ns (18/18), driver 5 / 25 ns (25/25, ihlal 1 = beklenen T15(c)),
+    driver SDI_DELAY = 1 alt kume (10/10), driver NEG, test NEG (3/18), flop kontrolu (iki top), test mutation (11 + TN1).
+    Driver mutation Faz 3 sonunda guncel model ve driver TB ile kosuldu (13 + N1, log/drv_mutation.txt); Faz 4'te
+    driver RTL / driver TB / model degismedi.

@@ -1,0 +1,459 @@
+tb_mr25h256_test: T_V = 45.0 ns (T_HO 45.0), SDI_DELAY = 0, kisa DUT tPU = 20 us tRDP = 10 us  [NEGATIF KOSE]
+    LFSR (seed 0 -> ACE1) ilk byte'lar: ac 22 47 37 c4 9d
+
+--- T30 FULL / ALL / 32 KB (u_a: USE_CFG_PORTS = false, DEF 0/32768, gercek tPU/tRDP)
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 805.24 us
+    beklenen: c_pass 163840 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      32650 byte farkli
+    HATA: c_pass = 5 x 32768, c_fail 0, test_result 1
+    HATA: 5 yazma gecisi sonrasi bolge = pattern
+    HATA: bolge tamamen CLEAR_VALUE
+    32 KB FULL ALL sure (start -> done, INIT dahil): 0.805 ms; snapshot 0
+    model: frame=5 CS-dusus=5 yazilan=0 okunan=0 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=1
+      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+  FAIL  T30 FULL ALL 32 KB: c_pass 163840, c_fail 0, test_result 1, bolge 0x00, ihlal 0
+
+--- T31 tek tek pattern'ler, kucuk bolgeler (u_b)
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 35.22 us
+    beklenen: c_pass 1400 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      699 byte farkli
+    HATA: 0x55: c_pass = 2 x 700
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 1536 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      764 byte farkli
+    HATA: 0xAA, 0x7FFF'te biten bolge
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 1026 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      513 byte farkli
+    HATA: ADDR
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 1200 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      599 byte farkli
+    HATA: LFSR seed 0 (-> ACE1)
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 2048 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      1019 byte farkli
+    HATA: LFSR seed 1D2C, 0x7FFF'te biten
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 1500 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      300 byte farkli
+    HATA: ALL kucuk bolge
+  FAIL  T31 0x55, 0xAA, ADDR, LFSR (2 seed), ALL; start_addr != 0, 0x7FFF'te biten bolge; snapshot
+
+--- T32 USE_CFG_PORTS false / true
+    false: T30 (u_a) portlarda 0x1234/5 varken DEF 0/32768 kullanildi (c_pass 163840)
+    true : T31 (u_b) portlardaki bolgeler kullanildi, bolge disi degismedi (32 KB karsilastirma)
+  PASS  T32 USE_CFG_PORTS: false -> DEF_*, true -> portlar
+
+--- T33 kalicilik: WRITE_ONLY -> power-cycle + DUT reset -> CHECK_CLEAR
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 0 c_fail 0 ilk fail 0000/00/00
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      397 byte farkli
+    HATA: WRITE_ONLY: sayaclar 0, test_result 1
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 35.23 us
+    beklenen: c_pass 403 c_fail 397 ilk fail 3000/30/49
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      396 byte farkli
+    HATA: CHECK_CLEAR: c_pass = 2 x 400, test_result 1
+    HATA: bolge tamamen CLEAR_VALUE
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 0 c_fail 0 ilk fail 0000/00/00
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      399 byte farkli
+    HATA: WRITE_ONLY: sayaclar 0, test_result 1
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 35.23 us
+    beklenen: c_pass 401 c_fail 399 ilk fail 3800/be/5c
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      400 byte farkli
+    HATA: CHECK_CLEAR: c_pass = 2 x 400, test_result 1
+    HATA: bolge tamamen CLEAR_VALUE
+  FAIL  T33 WRITE_ONLY (ADDR, LFSR) -> power-cycle -> CHECK_CLEAR: pass, bolge 0x00
+
+--- T34 kalicilik + arada bozulan byte; yanlis seed
+    HATA: WRITE_ONLY
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 35.23 us
+    beklenen: c_pass 302 c_fail 298 ilk fail 3400/34/71
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      300 byte farkli
+    HATA: c_fail = 1, ilk hata adresi 0x344D
+    HATA: bolge tamamen CLEAR_VALUE
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 200 c_fail 200 ilk fail 3600/00/ee
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      199 byte farkli
+    HATA: yanlis seed: c_fail > 0 (referansla ayni)
+  FAIL  T34 bozulan byte -> c_fail 1 ve ilk hata adresi; yanlis seed yakalanir; temizleme yapilir
+
+--- T35 stuck-at-0 / stuck-at-1, bit 0..7 (16 alt kosu), FULL ALL 64 B: karsilastiricinin her biti
+    alt kosu 0: stuck-at-0 bit 0 hucre 4003
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 317 c_fail 3 ilk fail 4003/55/54
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 1: stuck-at-0 bit 1 hucre 4006
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 318 c_fail 2 ilk fail 4006/aa/a8
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 2: stuck-at-0 bit 2 hucre 4009
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 318 c_fail 2 ilk fail 4009/55/51
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 3: stuck-at-0 bit 3 hucre 400c
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 317 c_fail 3 ilk fail 400c/aa/a2
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 4: stuck-at-0 bit 4 hucre 400f
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 319 c_fail 1 ilk fail 400f/55/45
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 5: stuck-at-0 bit 5 hucre 4012
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 319 c_fail 1 ilk fail 4012/aa/8a
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 6: stuck-at-0 bit 6 hucre 4015
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 317 c_fail 3 ilk fail 4015/55/15
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 7: stuck-at-0 bit 7 hucre 4018
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 319 c_fail 1 ilk fail 4018/aa/2a
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 8: stuck-at-1 bit 0 hucre 401b
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 317 c_fail 3 ilk fail 401b/aa/ab
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 9: stuck-at-1 bit 1 hucre 401e
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 317 c_fail 3 ilk fail 401e/55/57
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 10: stuck-at-1 bit 2 hucre 4021
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 316 c_fail 4 ilk fail 4021/aa/ae
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 11: stuck-at-1 bit 3 hucre 4024
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 316 c_fail 4 ilk fail 4024/55/5d
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 12: stuck-at-1 bit 4 hucre 4027
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 316 c_fail 4 ilk fail 4027/aa/ba
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 13: stuck-at-1 bit 5 hucre 402a
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 318 c_fail 2 ilk fail 402a/55/75
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 14: stuck-at-1 bit 6 hucre 402d
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 318 c_fail 2 ilk fail 402d/aa/ea
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+    alt kosu 15: stuck-at-1 bit 7 hucre 4030
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 317 c_fail 3 ilk fail 4030/55/d5
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: c_fail > 0 (referans), ilk hata stuck hucre
+    HATA: ilk hatada yalniz stuck bit farkli
+  FAIL  T35 stuck-at-0/1 x bit 0..7: c_fail ve first_fail_* her alt kosuda referansla birebir
+
+--- T36 adres aliasing (0x5040 -> 0x5000 hucresi): 0x55/0xAA gecer, ADDR/LFSR yakalar
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 256 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      127 byte farkli
+    HATA: 0x55 / 0xAA aliasing'i goremez (beklenen)
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 256 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      127 byte farkli
+    HATA: 0x55 / 0xAA aliasing'i goremez (beklenen)
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 255 c_fail 1 ilk fail 5000/50/10
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      127 byte farkli
+    HATA: ADDR / LFSR aliasing'i yakalar
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 255 c_fail 1 ilk fail 5000/ac/7a
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      127 byte farkli
+    HATA: ADDR / LFSR aliasing'i yakalar
+  FAIL  T36 aliasing: 0x55 / 0xAA gecer, ADDR ve LFSR yakalar (adrese ozgu pattern gerekcesi)
+
+--- T37 yazma ile okuma gecisi arasinda byte bozma (0xAA, 0x09F4 ^ 0x01)
+    HATA: phase 3 gelmedi
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 1023 c_fail 1 ilk fail 09f4/aa/ab
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      510 byte farkli
+    HATA: c_fail 1, ilk hata 09F4 AA/AB
+  FAIL  T37 komutlar arasi bozma -> c_fail 1, first_fail dogru
+
+--- T38 status 0x00 degil
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    HATA: STATUS_FIX = false: test_err 1
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 35.23 us
+    beklenen: c_pass 500 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      250 byte farkli
+    HATA: STATUS_FIX = true: WRSR 00, test gecer
+    baslangic status 04 -> son status 04, WRSR frame 0 (WP = 1 surekli: SRWD = 1 iken de yazilabilir, Tbl 5)
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 500 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      250 byte farkli
+    HATA: STATUS_FIX = true: WRSR 00, test gecer
+    baslangic status 8c -> son status 8c, WRSR frame 0 (WP = 1 surekli: SRWD = 1 iken de yazilabilir, Tbl 5)
+  FAIL  T38 STATUS_FIX false -> test_err 1, yazma yok; true -> status 00, test gecer (BP=01 ve SRWD=1+BP=11)
+
+--- T39 STATUS_FIX_FAIL (model WRSR'yi yok sayar)
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    HATA: test_err 2
+  FAIL  T39 status duzeltilemezse test_err 2
+
+--- T31b BURST = 100 (u_c): 256'nin kati olmayan burst + kismi son burst
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 1665 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      331 byte farkli
+    HATA: c_pass = 5 x 333
+  FAIL  T31b BURST = 100: generator burst sinirlarinda kesilmez (LFSR dahil)
+
+--- T40 test ortasinda driver hatasi: core takilmasi; cip yok
+    HATA: phase 2 gelmedi
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    HATA: test_err 3, drv_err_code 8 (PROGRESS_TIMEOUT)
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 35.23 us
+  FAIL  T40 driver hatasi -> test_err 3, drv_err_code driver'in kodu, test_result 0
+
+--- T41 stop: yazma burst'unde, okuma burst'unde, INIT sirasinda
+    HATA: phase 2 gelmedi
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    durum 0: son frame op 05 bit 16, done sonrasi yeni frame 0
+    HATA: test_err 4
+    HATA: yazma islemi tamamlandi (WRITE 256 + WRDI)
+    HATA: phase 3 gelmedi
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    durum 1: son frame op 05 bit 16, done sonrasi yeni frame 0
+    HATA: test_err 4
+    HATA: okuma islemi tamamlandi (READ 256)
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 35.23 us
+    durum 2: son frame op 05 bit 16, done sonrasi yeni frame 0
+    HATA: test_err 4
+  FAIL  T41 stop -> test_err 4, o anki driver islemi tamamlanir, sonra SPI yok
+
+--- T42 gecersiz mode / pattern / bolge -> test_err 5, SPI yok
+  PASS  T42 gecersiz giris -> test_err 5, CS hic dusmez
+
+--- T43 busy iken start yok sayilir; yeni start sayaclari sifirlar
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 600 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      299 byte farkli
+    HATA: tek done
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 126 c_fail 2 ilk fail 2210/aa/ab
+    HATA: c_pass / c_fail referansla ayni
+    HATA: first_fail_addr/exp/act
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+    HATA: hatali kosu
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 64 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      32 byte farkli
+    HATA: sonraki start: c_fail / first_fail / test_result sifirlandi
+  FAIL  T43 busy iken start yok sayilir, yeni start sayac / sonuc / first_fail temizler
+
+--- T44 bypass: IDLE'da ext_* ile READ/WRITE/RDSR/WRSR; test sirasinda bypass ve ext_start yok sayilir
+    HATA: ext WRITE
+    HATA: ext WRITE verisi modelde
+    HATA: ext READ verisi
+    HATA: ext WRSR / RDSR 70
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 15.27 us
+    beklenen: c_pass 600 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      300 byte farkli
+    HATA: ext islemi surerken test start yok sayildi
+  FAIL  T44 bypass: IDLE'da ext_* gecis; test sirasinda bypass/ext_start yok sayilir; HAS_BYPASS = false
+
+--- T45 reset test ortasinda
+    HATA: phase 3 gelmedi
+    yarim byte'li CS +0 (reset READ ortasinda; beklenen 0)
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 35.23 us
+    beklenen: c_pass 128 c_fail 0 ilk fail 0000/00/00
+    HATA: c_pass / c_fail referansla ayni
+    HATA: test_err 0, phase 6/7
+    HATA: model dizisi (32 KB) referansla ayni
+      64 byte farkli
+  FAIL  T45 reset: butun cikislar reset degerinde, sonra normal kosu
+
+--- T46 model ihlalleri ve MISO kosesi
+    model: frame=285 CS-dusus=285 yazilan=0 okunan=0 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=57
+      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+    model: frame=20 CS-dusus=20 yazilan=0 okunan=0 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=4
+      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+    T_V = 45.0 ns, SDI_DELAY = 0; snapshot 0 (hatali 0)
+  PASS  T46 butun modellerde zamanlama / protokol ihlali 0 (T45 reset'teki yarim byte haric)
+
+TOPLAM: 3 test gecti, 15 kaldi | zamanlama ihlali=0  ->  SONUC: BASARISIZ
+../tb/tb_mr25h256_test.v:669: $finish called at 15215748600 (10ps)
+exit=1

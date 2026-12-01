@@ -1,0 +1,189 @@
+tb_mr25h256_test: T_V = 5.0 ns (T_HO 0.0), SDI_DELAY = 0, kisa DUT tPU = 20 us tRDP = 10 us
+    LFSR (seed 0 -> ACE1) ilk byte'lar: ac 22 47 37 c4 9d
+
+--- T30 FULL / ALL / 32 KB (u_a: USE_CFG_PORTS = false, DEF 0/32768, gercek tPU/tRDP)
+    sonuc: c_pass 163840 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 161536.29 us
+    beklenen: c_pass 163840 c_fail 0 ilk fail 0000/00/00
+    32 KB FULL ALL sure (start -> done, INIT dahil): 161.536 ms; snapshot 5
+    model: frame=2566 CS-dusus=2566 yazilan=163840 okunan=164480 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=1
+      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+  PASS  T30 FULL ALL 32 KB: c_pass 163840, c_fail 0, test_result 1, bolge 0x00, ihlal 0
+
+--- T31 tek tek pattern'ler, kucuk bolgeler (u_b)
+    sonuc: c_pass 1400 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 1412.88 us
+    beklenen: c_pass 1400 c_fail 0 ilk fail 0000/00/00
+    sonuc: c_pass 1536 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 1508.28 us
+    beklenen: c_pass 1536 c_fail 0 ilk fail 0000/00/00
+    sonuc: c_pass 1026 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 1018.67 us
+    beklenen: c_pass 1026 c_fail 0 ilk fail 0000/00/00
+    sonuc: c_pass 1200 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 1185.71 us
+    beklenen: c_pass 1200 c_fail 0 ilk fail 0000/00/00
+    sonuc: c_pass 2048 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 2010.56 us
+    beklenen: c_pass 2048 c_fail 0 ilk fail 0000/00/00
+    sonuc: c_pass 1500 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 1495.30 us
+    beklenen: c_pass 1500 c_fail 0 ilk fail 0000/00/00
+  PASS  T31 0x55, 0xAA, ADDR, LFSR (2 seed), ALL; start_addr != 0, 0x7FFF'te biten bolge; snapshot
+
+--- T32 USE_CFG_PORTS false / true
+    false: T30 (u_a) portlarda 0x1234/5 varken DEF 0/32768 kullanildi (c_pass 163840)
+    true : T31 (u_b) portlardaki bolgeler kullanildi, bolge disi degismedi (32 KB karsilastirma)
+  PASS  T32 USE_CFG_PORTS: false -> DEF_*, true -> portlar
+
+--- T33 kalicilik: WRITE_ONLY -> power-cycle + DUT reset -> CHECK_CLEAR
+    sonuc: c_pass 0 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 200.47 us
+    beklenen: c_pass 0 c_fail 0 ilk fail 0000/00/00
+    sonuc: c_pass 800 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 627.08 us
+    beklenen: c_pass 800 c_fail 0 ilk fail 0000/00/00
+    sonuc: c_pass 0 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 200.47 us
+    beklenen: c_pass 0 c_fail 0 ilk fail 0000/00/00
+    sonuc: c_pass 800 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 627.08 us
+    beklenen: c_pass 800 c_fail 0 ilk fail 0000/00/00
+  PASS  T33 WRITE_ONLY (ADDR, LFSR) -> power-cycle -> CHECK_CLEAR: pass, bolge 0x00
+
+--- T34 kalicilik + arada bozulan byte; yanlis seed
+    sonuc: c_pass 599 c_fail 1 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 344d/79/69, 483.07 us
+    beklenen: c_pass 599 c_fail 1 ilk fail 344d/79/69
+    sonuc: c_pass 203 c_fail 197 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 3601/02/01, 296.65 us
+    beklenen: c_pass 203 c_fail 197 ilk fail 3601/02/01
+  PASS  T34 bozulan byte -> c_fail 1 ve ilk hata adresi; yanlis seed yakalanir; temizleme yapilir
+
+--- T35 stuck-at-0 / stuck-at-1, bit 0..7 (16 alt kosu), FULL ALL 64 B: karsilastiricinin her biti
+    alt kosu 0: stuck-at-0 bit 0 hucre 4003
+    sonuc: c_pass 317 c_fail 3 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 4003/55/54, 335.60 us
+    beklenen: c_pass 317 c_fail 3 ilk fail 4003/55/54
+    alt kosu 1: stuck-at-0 bit 1 hucre 4006
+    sonuc: c_pass 318 c_fail 2 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 4006/aa/a8, 335.60 us
+    beklenen: c_pass 318 c_fail 2 ilk fail 4006/aa/a8
+    alt kosu 2: stuck-at-0 bit 2 hucre 4009
+    sonuc: c_pass 318 c_fail 2 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 4009/55/51, 335.60 us
+    beklenen: c_pass 318 c_fail 2 ilk fail 4009/55/51
+    alt kosu 3: stuck-at-0 bit 3 hucre 400c
+    sonuc: c_pass 317 c_fail 3 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 400c/aa/a2, 335.60 us
+    beklenen: c_pass 317 c_fail 3 ilk fail 400c/aa/a2
+    alt kosu 4: stuck-at-0 bit 4 hucre 400f
+    sonuc: c_pass 319 c_fail 1 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 400f/55/45, 335.60 us
+    beklenen: c_pass 319 c_fail 1 ilk fail 400f/55/45
+    alt kosu 5: stuck-at-0 bit 5 hucre 4012
+    sonuc: c_pass 319 c_fail 1 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 4012/aa/8a, 335.60 us
+    beklenen: c_pass 319 c_fail 1 ilk fail 4012/aa/8a
+    alt kosu 6: stuck-at-0 bit 6 hucre 4015
+    sonuc: c_pass 317 c_fail 3 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 4015/55/15, 335.60 us
+    beklenen: c_pass 317 c_fail 3 ilk fail 4015/55/15
+    alt kosu 7: stuck-at-0 bit 7 hucre 4018
+    sonuc: c_pass 319 c_fail 1 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 4018/aa/2a, 335.60 us
+    beklenen: c_pass 319 c_fail 1 ilk fail 4018/aa/2a
+    alt kosu 8: stuck-at-1 bit 0 hucre 401b
+    sonuc: c_pass 317 c_fail 3 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 401b/aa/ab, 335.60 us
+    beklenen: c_pass 317 c_fail 3 ilk fail 401b/aa/ab
+    alt kosu 9: stuck-at-1 bit 1 hucre 401e
+    sonuc: c_pass 317 c_fail 3 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 401e/55/57, 335.60 us
+    beklenen: c_pass 317 c_fail 3 ilk fail 401e/55/57
+    alt kosu 10: stuck-at-1 bit 2 hucre 4021
+    sonuc: c_pass 316 c_fail 4 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 4021/aa/ae, 335.60 us
+    beklenen: c_pass 316 c_fail 4 ilk fail 4021/aa/ae
+    alt kosu 11: stuck-at-1 bit 3 hucre 4024
+    sonuc: c_pass 316 c_fail 4 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 4024/55/5d, 335.60 us
+    beklenen: c_pass 316 c_fail 4 ilk fail 4024/55/5d
+    alt kosu 12: stuck-at-1 bit 4 hucre 4027
+    sonuc: c_pass 316 c_fail 4 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 4027/aa/ba, 335.60 us
+    beklenen: c_pass 316 c_fail 4 ilk fail 4027/aa/ba
+    alt kosu 13: stuck-at-1 bit 5 hucre 402a
+    sonuc: c_pass 318 c_fail 2 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 402a/55/75, 335.60 us
+    beklenen: c_pass 318 c_fail 2 ilk fail 402a/55/75
+    alt kosu 14: stuck-at-1 bit 6 hucre 402d
+    sonuc: c_pass 318 c_fail 2 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 402d/aa/ea, 335.60 us
+    beklenen: c_pass 318 c_fail 2 ilk fail 402d/aa/ea
+    alt kosu 15: stuck-at-1 bit 7 hucre 4030
+    sonuc: c_pass 317 c_fail 3 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 4030/55/d5, 335.60 us
+    beklenen: c_pass 317 c_fail 3 ilk fail 4030/55/d5
+  PASS  T35 stuck-at-0/1 x bit 0..7: c_fail ve first_fail_* her alt kosuda referansla birebir
+
+--- T36 adres aliasing (0x5040 -> 0x5000 hucresi): 0x55/0xAA gecer, ADDR/LFSR yakalar
+    sonuc: c_pass 256 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 257.95 us
+    beklenen: c_pass 256 c_fail 0 ilk fail 0000/00/00
+    sonuc: c_pass 256 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 257.95 us
+    beklenen: c_pass 256 c_fail 0 ilk fail 0000/00/00
+    sonuc: c_pass 255 c_fail 1 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 5000/50/10, 257.95 us
+    beklenen: c_pass 255 c_fail 1 ilk fail 5000/50/10
+    sonuc: c_pass 255 c_fail 1 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 5000/ac/7a, 257.95 us
+    beklenen: c_pass 255 c_fail 1 ilk fail 5000/ac/7a
+  PASS  T36 aliasing: 0x55 / 0xAA gecer, ADDR ve LFSR yakalar (adrese ozgu pattern gerekcesi)
+
+--- T37 yazma ile okuma gecisi arasinda byte bozma (0xAA, 0x09F4 ^ 0x01)
+    sonuc: c_pass 1023 c_fail 1 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 09f4/aa/ab, 1006.00 us
+    beklenen: c_pass 1023 c_fail 1 ilk fail 09f4/aa/ab
+  PASS  T37 komutlar arasi bozma -> c_fail 1, first_fail dogru
+
+--- T38 status 0x00 degil
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 1 drv_err 0 phase 7 ilk fail 0000/00/00, 1.39 us
+    sonuc: c_pass 500 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 553.30 us
+    beklenen: c_pass 500 c_fail 0 ilk fail 0000/00/00
+    baslangic status 04 -> son status 00, WRSR frame 1 (WP = 1 surekli: SRWD = 1 iken de yazilabilir, Tbl 5)
+    sonuc: c_pass 500 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 518.12 us
+    beklenen: c_pass 500 c_fail 0 ilk fail 0000/00/00
+    baslangic status 8c -> son status 00, WRSR frame 1 (WP = 1 surekli: SRWD = 1 iken de yazilabilir, Tbl 5)
+  PASS  T38 STATUS_FIX false -> test_err 1, yazma yok; true -> status 00, test gecer (BP=01 ve SRWD=1+BP=11)
+
+--- T39 STATUS_FIX_FAIL (model WRSR'yi yok sayar)
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 2 drv_err 0 phase 7 ilk fail 0000/00/00, 5.79 us
+  PASS  T39 status duzeltilemezse test_err 2
+
+--- T31b BURST = 100 (u_c): 256'nin kati olmayan burst + kismi son burst
+    sonuc: c_pass 1665 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 1707.49 us
+    beklenen: c_pass 1665 c_fail 0 ilk fail 0000/00/00
+  PASS  T31b BURST = 100: generator burst sinirlarinda kesilmez (LFSR dahil)
+
+--- T40 test ortasinda driver hatasi: core takilmasi; cip yok
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 8 phase 7 ilk fail 0000/00/00, 135.88 us
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 3 drv_err 2 phase 7 ilk fail 0000/00/00, 35.23 us
+  PASS  T40 driver hatasi -> test_err 3, drv_err_code driver'in kodu, test_result 0
+
+--- T41 stop: yazma burst'unde, okuma burst'unde, INIT sirasinda
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 4 drv_err 0 phase 7 ilk fail 0000/00/00, 143.03 us
+    durum 0: son frame op 04 bit 8, done sonrasi yeni frame 0
+    sonuc: c_pass 256 c_fail 0 test_result 0 test_err 4 drv_err 0 phase 7 ilk fail 0000/00/00, 631.77 us
+    durum 1: son frame op 03 bit 2072, done sonrasi yeni frame 0
+    sonuc: c_pass 0 c_fail 0 test_result 0 test_err 4 drv_err 0 phase 7 ilk fail 0000/00/00, 36.58 us
+    durum 2: son frame op 05 bit 16, done sonrasi yeni frame 0
+  PASS  T41 stop -> test_err 4, o anki driver islemi tamamlanir, sonra SPI yok
+
+--- T42 gecersiz mode / pattern / bolge -> test_err 5, SPI yok
+  PASS  T42 gecersiz giris -> test_err 5, CS hic dusmez
+
+--- T43 busy iken start yok sayilir; yeni start sayaclari sifirlar
+    sonuc: c_pass 600 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 598.96 us
+    beklenen: c_pass 600 c_fail 0 ilk fail 0000/00/00
+    sonuc: c_pass 126 c_fail 2 test_result 0 test_err 0 drv_err 0 phase 7 ilk fail 2210/aa/ab, 135.07 us
+    beklenen: c_pass 126 c_fail 2 ilk fail 2210/aa/ab
+    sonuc: c_pass 64 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 73.64 us
+    beklenen: c_pass 64 c_fail 0 ilk fail 0000/00/00
+  PASS  T43 busy iken start yok sayilir, yeni start sayac / sonuc / first_fail temizler
+
+--- T44 bypass: IDLE'da ext_* ile READ/WRITE/RDSR/WRSR; test sirasinda bypass ve ext_start yok sayilir
+    sonuc: c_pass 600 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 598.96 us
+    beklenen: c_pass 600 c_fail 0 ilk fail 0000/00/00
+  PASS  T44 bypass: IDLE'da ext_* gecis; test sirasinda bypass/ext_start yok sayilir; HAS_BYPASS = false
+
+--- T45 reset test ortasinda
+    yarim byte'li CS +1 (reset READ ortasinda; beklenen 1)
+    sonuc: c_pass 128 c_fail 0 test_result 1 test_err 0 drv_err 0 phase 6 ilk fail 0000/00/00, 170.26 us
+    beklenen: c_pass 128 c_fail 0 ilk fail 0000/00/00
+  PASS  T45 reset: butun cikislar reset degerinde, sonra normal kosu
+
+--- T46 model ihlalleri ve MISO kosesi
+    model: frame=790 CS-dusus=790 yazilan=23598 okunan=22453 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=1 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=8
+      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 45.0 tCSH(SCKv) 15.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+    model: frame=149 CS-dusus=149 yazilan=2665 okunan=2697 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=1
+      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+    T_V = 5.0 ns, SDI_DELAY = 0; snapshot 29 (hatali 0)
+  PASS  T46 butun modellerde zamanlama / protokol ihlali 0 (T45 reset'teki yarim byte haric)
+
+TOPLAM: 18 test gecti, 0 kaldi | zamanlama ihlali=0  ->  SONUC: BASARILI
+../tb/tb_mr25h256_test.v:669: $finish called at 18779456600 (10ps)
+exit=0

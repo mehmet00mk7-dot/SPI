@@ -1,0 +1,894 @@
+tb_mr25h256_drv: T_V = 45.0 ns (T_HO 45.0), SDI_DELAY = 0, SUBSET = 0, kisa DUT tPU = 20 us tRDP = 10 us  [NEGATIF KOSE]
+
+--- T01 reset sonrasi cikislar (clock yokken / varken), start'siz SPI trafigi yok
+  PASS  T01 reset sonrasi cikislar, WP/HOLD '1', start'siz SPI trafigi yok
+
+--- T02 ilk start (RDSR), gercek tPU = tRDP = 400 us (u_dutv)
+    start -> done 805.22 us, frame 5:
+      0: op ab bit 8  CS v 430.40 us  CS ^ 431.04 us
+      1: op 06 bit 8  CS v 831.25 us  CS ^ 831.89 us
+      2: op 05 bit 16  CS v 832.09 us  CS ^ 833.23 us
+      3: op 04 bit 8  CS v 833.43 us  CS ^ 834.07 us
+      4: op 05 bit 16  CS v 834.27 us  CS ^ 835.41 us
+    HATA: INIT + RDSR frame sirasi
+    HATA: ready = 1, sr_rdata = 00, tek done
+    err 1 ready 0 sr_rdata 00 done sayisi 1
+    ilk CS dusus 430.40 us (rst_n kalkisindan 400.12 us), WAKE CS^ -> CS v 400.21 us
+  FAIL  T02 INIT: tPU boyunca CS yok, WAKE + tRDP, varlik testi, ready, sr_rdata = 00
+
+--- T03 WRSR / RDSR (ilk islem INIT ile)
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 11)
+    HATA: ready / busy
+    HATA: status 70
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+    HATA: RDSR 70
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 11)
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+    HATA: BP = 11
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 11)
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+    HATA: SRWD = 1 (WP high)
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 11)
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+    HATA: SRWD = 1 iken WRSR (WP high, Tbl 5) + bit 0
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 11)
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+    sureler (start -> done): WRSR 15.23 us, RDSR 15.23 us
+  FAIL  T03 WRSR / RDSR: WREN-WRSR-WRDI ayri CS, sonra WEL = 0, geri okuma
+
+--- T04 WRITE / READ: len 1, 2, 255, 256, 257, 4096; adres 0x0000, sona dayali, rastgele
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 13)
+    HATA: model dizisi yazilan veriyle ayni degil
+      1 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 11)
+      okuma farki adres 00000000: xx (beklenen 81)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 1), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 13)
+    HATA: model dizisi yazilan veriyle ayni degil
+      1 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 11)
+      okuma farki adres 00007fff: xx (beklenen 09)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 1), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 13)
+    HATA: model dizisi yazilan veriyle ayni degil
+      1 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 11)
+      okuma farki adres 00003524: xx (beklenen 63)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 1), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 14)
+    HATA: model dizisi yazilan veriyle ayni degil
+      2 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 12)
+      okuma farki adres 00000000: xx (beklenen 8d)
+      okuma farki adres 00000001: xx (beklenen 65)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 2), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 14)
+    HATA: model dizisi yazilan veriyle ayni degil
+      2 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 12)
+      okuma farki adres 00007ffe: xx (beklenen 12)
+      okuma farki adres 00007fff: xx (beklenen 01)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 2), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 14)
+    HATA: model dizisi yazilan veriyle ayni degil
+      2 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 12)
+      okuma farki adres 00000880: xx (beklenen 0d)
+      okuma farki adres 00000881: xx (beklenen 76)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 2), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 267)
+    HATA: model dizisi yazilan veriyle ayni degil
+      253 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 265)
+      okuma farki adres 00000000: xx (beklenen ed)
+      okuma farki adres 00000001: xx (beklenen 8c)
+      okuma farki adres 00000002: xx (beklenen f9)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 255), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 267)
+    HATA: model dizisi yazilan veriyle ayni degil
+      253 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 265)
+      okuma farki adres 00007f01: xx (beklenen 18)
+      okuma farki adres 00007f02: xx (beklenen d1)
+      okuma farki adres 00007f03: xx (beklenen 86)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 255), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 267)
+    HATA: model dizisi yazilan veriyle ayni degil
+      254 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 265)
+      okuma farki adres 00006713: xx (beklenen 62)
+      okuma farki adres 00006714: xx (beklenen e4)
+      okuma farki adres 00006715: xx (beklenen 2a)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 255), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 268)
+    HATA: model dizisi yazilan veriyle ayni degil
+      255 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 266)
+      okuma farki adres 00000000: xx (beklenen 38)
+      okuma farki adres 00000001: xx (beklenen 82)
+      okuma farki adres 00000002: xx (beklenen 58)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 256), rd_last 0
+    HATA: ready / busy
+    READ 256: 15.23 us (ANALIZ D.2: 124,74)
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 268)
+    HATA: model dizisi yazilan veriyle ayni degil
+      255 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 266)
+      okuma farki adres 00007f00: xx (beklenen cd)
+      okuma farki adres 00007f01: xx (beklenen d1)
+      okuma farki adres 00007f02: xx (beklenen bb)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 256), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 268)
+    HATA: model dizisi yazilan veriyle ayni degil
+      254 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 266)
+      okuma farki adres 000007e7: xx (beklenen 81)
+      okuma farki adres 000007e8: xx (beklenen b2)
+      okuma farki adres 000007e9: xx (beklenen b3)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 256), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 12), kelime 7 (beklenen 269)
+    HATA: model dizisi yazilan veriyle ayni degil
+      257 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 267)
+      okuma farki adres 00000000: xx (beklenen 04)
+      okuma farki adres 00000001: xx (beklenen a0)
+      okuma farki adres 00000002: xx (beklenen b3)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 257), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 12), kelime 7 (beklenen 269)
+    HATA: model dizisi yazilan veriyle ayni degil
+      254 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 267)
+      okuma farki adres 00007eff: xx (beklenen e2)
+      okuma farki adres 00007f00: xx (beklenen b6)
+      okuma farki adres 00007f01: xx (beklenen 30)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 257), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 12), kelime 7 (beklenen 269)
+    HATA: model dizisi yazilan veriyle ayni degil
+      256 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 267)
+      okuma farki adres 00001ab4: xx (beklenen f6)
+      okuma farki adres 00001ab5: xx (beklenen 0d)
+      okuma farki adres 00001ab6: xx (beklenen 3a)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 257), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 26), kelime 7 (beklenen 4108)
+    HATA: model dizisi yazilan veriyle ayni degil
+      4079 byte farkli
+    HATA: ready / busy
+    WRITE 4096: 15.23 us
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 24), kelime 7 (beklenen 4106)
+      okuma farki adres 00000000: xx (beklenen d6)
+      okuma farki adres 00000001: xx (beklenen 4a)
+      okuma farki adres 00000002: xx (beklenen c7)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 4096), rd_last 0
+    HATA: ready / busy
+    READ 4096: 15.23 us
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 26), kelime 7 (beklenen 4108)
+    HATA: model dizisi yazilan veriyle ayni degil
+      4080 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 24), kelime 7 (beklenen 4106)
+      okuma farki adres 00007000: xx (beklenen c7)
+      okuma farki adres 00007001: xx (beklenen 21)
+      okuma farki adres 00007002: xx (beklenen 78)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 4096), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 26), kelime 7 (beklenen 4108)
+    HATA: model dizisi yazilan veriyle ayni degil
+      4079 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 24), kelime 7 (beklenen 4106)
+      okuma farki adres 00001434: xx (beklenen b0)
+      okuma farki adres 00001435: xx (beklenen 8f)
+      okuma farki adres 00001436: xx (beklenen e2)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 4096), rd_last 0
+    HATA: ready / busy
+  FAIL  T04 WRITE/READ uzunluklar + adresler, TRANSFER bolunmesi, CS byte sinirinda, A15 = 0, WEL = 0
+
+--- T05 bolge sonu: addr + len = 32768 kabul, adres sarmasi yok
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 13)
+    HATA: model dizisi yazilan veriyle ayni degil
+      1 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 11)
+      okuma farki adres 00007fff: xx (beklenen 91)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 1), rd_last 0
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 268)
+    HATA: model dizisi yazilan veriyle ayni degil
+      254 byte farkli
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 266)
+      okuma farki adres 00007f00: xx (beklenen 96)
+      okuma farki adres 00007f01: xx (beklenen 03)
+      okuma farki adres 00007f02: xx (beklenen 40)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 256), rd_last 0
+    HATA: ready / busy
+  FAIL  T05 bolge sonu (0x7FFF/1, 0x7F00/256), sarma yok
+
+--- T06 tek islemde WRITE 32768 + READ 32768
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 138), kelime 7 (beklenen 32780)
+    HATA: model dizisi yazilan veriyle ayni degil
+      32640 byte farkli
+    HATA: ready / busy
+    WRITE 32768: 15.23 us (ANALIZ D.2: 15734,80)
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 136), kelime 7 (beklenen 32778)
+      okuma farki adres 00000000: xx (beklenen bc)
+      okuma farki adres 00000001: xx (beklenen 88)
+      okuma farki adres 00000002: xx (beklenen 6f)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 32768), rd_last 0
+    HATA: ready / busy
+    READ 32768: 15.23 us (ANALIZ D.2: 15733,04)
+  FAIL  T06 32 KB tek CS araliginda yazma + okuma
+
+--- T07 CFG_RANGE: len 0, len > 32768, addr + len > 32768
+    addr 0000 len 0: kod 1, done 15 ns
+    addr 0000 len 32769: kod 1, done 15 ns
+    addr 7fff len 2: kod 1, done 15 ns
+    addr 4000 len 16385: kod 1, done 15 ns
+    addr 0001 len 32768: kod 1, done 15 ns
+    addr 0000 len 65535: kod 1, done 15 ns
+    HATA: ready degismedi
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 11)
+    HATA: ready / busy
+  FAIL  T07 CFG_RANGE -> kod 1, SPI yok, ready degismez; RDSR/WRSR addr/len yok sayar
+
+--- T08 busy iken start yok sayilir (4 islem tipi)
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 1
+    HATA: frame 0: op ab bit 8 adres 0000 (beklenen 03 2424 1000)
+    HATA: tek done, hata yok
+    op 0: done sayisi 1, err 1, sure 15.23 us
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 3
+    HATA: frame 0: op ab bit 8 adres 0000 (beklenen 06 8 ffffffff)
+    HATA: frame 1: op 06 bit 8 adres 0000 (beklenen 02 2424 2000)
+    HATA: frame 2: op 05 bit 16 adres 0000 (beklenen 04 8 ffffffff)
+    HATA: tek done, hata yok
+    op 1: done sayisi 1, err 1, sure 15.23 us
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 1
+    HATA: frame 0: op ab bit 8 adres 0000 (beklenen 05 16 ffffffff)
+    HATA: tek done, hata yok
+    op 2: done sayisi 1, err 1, sure 15.23 us
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 3
+    HATA: frame 0: op ab bit 8 adres 0000 (beklenen 06 8 ffffffff)
+    HATA: frame 1: op 06 bit 8 adres 0000 (beklenen 01 16 ffffffff)
+    HATA: frame 2: op 05 bit 16 adres 0000 (beklenen 04 8 ffffffff)
+    HATA: tek done, hata yok
+    op 3: done sayisi 1, err 1, sure 15.23 us
+  FAIL  T08 busy iken start yok sayilir
+
+--- T09 wr_valid bosluklari: rastgele 0..120 clk + byte 150 oncesi 50 us
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 12), kelime 7 (beklenen 312)
+    HATA: model dizisi yazilan veriyle ayni degil
+      299 byte farkli
+    HATA: ready / busy
+    WRITE 300 (bosluklu): 15.23 us, model byte ici en uzun SCK boslugu 60.0 ns
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 310)
+      okuma farki adres 00000300: xx (beklenen 26)
+      okuma farki adres 00000301: xx (beklenen 5a)
+      okuma farki adres 00000302: xx (beklenen ce)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 300), rd_last 0
+    HATA: ready / busy
+  FAIL  T09 SCLK byte sinirinda durur, veri dogru, PROG_TO tetiklenmez
+
+--- T10 WR_UNDERRUN: 100 byte sonra wr_valid kesilir
+      err=1 kod=2 sure 15.23 us, core_rst 0 clk
+    HATA: kod 5
+    HATA: core_rst 4 clk
+    HATA: frame: WREN + WRITE (24 + 800 bit)
+    HATA: ilk 100 byte yazildi, gerisi degismedi
+    model WEL = 0 (WRDI gonderilmedi; kotumser model)
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 310)
+      okuma farki adres 00000500: xx (beklenen f7)
+      okuma farki adres 00000501: xx (beklenen 60)
+      okuma farki adres 00000502: xx (beklenen 93)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 300), rd_last 0
+    HATA: ready / busy
+    kurtarma: start -> ilk CS v 0.14 us (tPU tekrarlanmaz)
+  FAIL  T10 WR_UNDERRUN: kod 5, core_rst, CS byte sinirinda, yazilan byte'lar kalir, INIT ile kurtarma
+
+--- T11 NO_DEVICE: SO = Z (pull-up / pull-down), sabit 0, sabit 1, RDSR1 bit4 bozuk (O-6)
+      err=1 err_code=2 (beklenen 2), sure 35.22 us
+    durum 0: sr_rdata ff
+      err=1 err_code=2 (beklenen 2), sure 35.22 us
+    durum 1: sr_rdata 00
+      err=1 err_code=2 (beklenen 2), sure 35.22 us
+    durum 2: sr_rdata 00
+      err=1 err_code=2 (beklenen 2), sure 35.22 us
+    durum 3: sr_rdata ff
+      err=1 err_code=2 (beklenen 2), sure 35.22 us
+    durum 4: sr_rdata 00
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+  FAIL  T11 cip yok (Z/0/1) ve tutarsiz RDSR (O-6) -> kod 2, ready = 0, yazma yok; cip gelince INIT
+
+--- T12 uykuda baslatilan model: DO_WAKE = true kurtarir, DO_WAKE = false -> NO_DEVICE
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+    DO_WAKE = false: err 1 kod 2, model uykuda-komut 4 (bu testte beklenen)
+  FAIL  T12 uyku: WAKE ile kurtarma (s.12); WAKE'siz driver uyuyan cipi goremez
+
+--- T13 PROGRESS_TIMEOUT: (a) SYNC gelmiyor, (b) core komut kabul etmiyor
+    (a) err 1 kod 8, sure 21.75 us, core_rst 4 clk
+    (b) err 1 kod 8, sure 10.07 us, core_rst 4 clk
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+  FAIL  T13 core takilmasi -> kod 8 + core_rst + kurtarma
+
+--- T14 yanlis SYNC id -> kod 9; (b) WAKE paketinde hata + hemen yeniden start
+    err 1 kod 9
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+    (b) WAKE (hata) CS ^ -> ikinci WAKE CS v: 10.21 us (tRDP 10 us), model tRDP ihlali +0
+  FAIL  T14 yanlis SYNC id -> kod 9, kurtarma; WAKE'teki hatadan sonra ikinci WAKE tRDP'yi bekler
+
+--- T15 beklenmeyen sdi (WRITE paketinde, byte ortasinda, SCK low) -> kod A
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+    HATA: beklenen frame gelmedi (zaman asimi)
+    HATA: kod A
+    err 1 kod 2, abort'ta tamamlanan byte 0, yarim byte'li CS +0
+    HATA: abort byte ortasinda: 5 tam byte + yarim byte (beklenen, DS-5)
+    HATA: tamamlanan byte'lar yazili, yarim byte yazilmamis
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+    HATA: beklenen frame gelmedi (zaman asimi)
+    (c) SCK high: err 1 kod 2, tamamlanan byte 0, yarim byte'li CS +0, tCSH ihlali +0 (zamanlama toplam +0)
+    HATA: (c) kod A
+    HATA: (c) tCSH ihlali = 1 (yalniz abort yolu, beklenen)
+    HATA: (c) 3 tam byte + yarim byte'li CS +1 (beklenen)
+    HATA: (c) tamamlanan byte'lar yazili, yarim byte yazilmamis
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+  FAIL  T15 beklenmeyen sdi -> kod A, kurtarma; (c) SCK high'ta abort: tCSH ihlali 1 (beklenen)
+
+--- T16 eksik sdi (READ paketinde) -> kod B
+    err 1 kod b
+  PASS  T16 eksik sdi -> kod B
+
+--- T17 yapisal hata sonrasi start: INIT (WAKE + varlik testi, tPU yok) + islem
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 26)
+      okuma farki adres 00000600: xx (beklenen d9)
+      okuma farki adres 00000601: xx (beklenen 61)
+      okuma farki adres 00000602: xx (beklenen 8f)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 16), rd_last 0
+    HATA: ready / busy
+    start -> ilk CS v 0.14 us
+  FAIL  T17 yapisal hata (5/8/9/A/B) sonrasi INIT + islem basarili
+
+--- T18 reset WRITE burst ortasinda (byte 101'in 3. biti)
+    HATA: beklenen frame gelmedi (zaman asimi)
+    HATA: model: tek yarim byte'li CS (reset, beklenen)
+    HATA: tamamlanan 100 byte yazildi, yarim byte yazilmadi
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 266)
+      okuma farki adres 00002000: xx (beklenen 82)
+      okuma farki adres 00002001: xx (beklenen ab)
+      okuma farki adres 00002002: xx (beklenen 2a)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 256), rd_last 0
+    HATA: ready / busy
+    reset kalkisi -> ilk CS v 20.12 us (tPU 20 us)
+  FAIL  T18 reset frame ortasinda: CS aninda high, tamamlanan byte'lar yazili, yarim byte yazilmamis
+
+--- T19 reset clock dururken (WRITE, byte 11'in 5. biti)
+    HATA: beklenen frame gelmedi (zaman asimi)
+    HATA: model: tek yarim byte'li CS (beklenen)
+    HATA: tamamlanan 10 byte yazildi, yarim byte yazilmadi
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 74)
+      okuma farki adres 00003000: xx (beklenen 9a)
+      okuma farki adres 00003001: xx (beklenen 76)
+      okuma farki adres 00003002: xx (beklenen d0)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 64), rd_last 0
+    HATA: ready / busy
+  FAIL  T19 reset clock dururken: cikislar clock'suz guvenli
+
+--- T20 1 clock'luk reset (READ ortasinda)
+    HATA: beklenen frame gelmedi (zaman asimi)
+    HATA: model: tek yarim byte'li CS (beklenen)
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 522)
+      okuma farki adres 00000000: xx (beklenen bc)
+      okuma farki adres 00000001: xx (beklenen 88)
+      okuma farki adres 00000002: xx (beklenen 6f)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 512), rd_last 0
+    HATA: ready / busy
+  FAIL  T20 1 clock'luk reset, ardindan INIT + islem
+
+--- T21 power-cycle kancasi: WEL = 0, dizi + status korunur, tPU yeniden
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 11)
+    HATA: ready / busy
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 11), kelime 7 (beklenen 28)
+    HATA: model dizisi yazilan veriyle ayni degil
+      16 byte farkli
+    HATA: ready / busy
+    HATA: power-cycle: status korundu, WEL = 0
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 9)
+    HATA: ready / busy
+    HATA: RDSR 70
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 6
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 9), kelime 7 (beklenen 26)
+      okuma farki adres 00004000: xx (beklenen 5a)
+      okuma farki adres 00004001: xx (beklenen 8b)
+      okuma farki adres 00004002: xx (beklenen 47)
+    HATA: okuma verisi / rd_valid sayisi / rd_last
+      rd_valid 0 (beklenen 16), rd_last 0
+    HATA: ready / busy
+    HATA: dizi korundu (tam karsilastirma)
+    HATA: beklenmeyen err
+      err_code 2
+    HATA: frame sayisi beklenenden farkli
+      frame 5, beklenen 8
+    HATA: TRANSFER sayisi / kelime toplami (D.1)
+      TRANSFER 7 (beklenen 10), kelime 7 (beklenen 11)
+    HATA: ready / busy
+    HATA: uyurken power-cycle -> standby, DO_WAKE = false INIT basarili
+    (b) err 1 ready 0
+  FAIL  T21 power-cycle: WEL 0, dizi/status korunur, tPU yeniden; uyurken power-cycle -> standby
+
+--- T22 WEL kotumser model kaniti
+    basarili WRITE/WRSR sonrasi WEL = 0 kontrolu: 31 islem
+  PASS  T22 her basarili WRITE/WRSR sonrasi model WEL = 0 (WRDI gonderildi)
+
+--- T23 MISO zamanlama kosesi
+    T_V = 45.0 ns, SDI_DELAY = 0: okuma karsilastirmasi 49090 byte, uyusmayan 49090
+    HATA: butun okumalar referansla ayni
+  FAIL  T23 MISO kosesi: butun okumalar referansla ayni
+
+--- T24 model zamanlama ihlalleri
+    model: frame=452 CS-dusus=452 yazilan=0 okunan=0 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=92
+      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+    model: frame=5 CS-dusus=5 yazilan=0 okunan=0 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=0 WEL0-yazma=0 sarma=0 -> toplam 0 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=1
+      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+    model: frame=8 CS-dusus=8 yazilan=0 okunan=0 | status 00 WEL 0 uyku 0
+      zamanlama ihlali: fSCK=0 tWH=0 tWL=0 tCS=0 tCSS=0 tCSH=0 tSU=0 tH=0 mode=0 tPU=0 tRDP=0 HOLD=0 X=0 -> toplam 0
+      protokol: A15=0 bit-sayisi=0 opcode=0 uykuda-komut=4 WEL0-yazma=0 sarma=0 -> toplam 4 | yarim-byte CS=0 | BP-korumali=0 SR-korumali=0 uyanik-WAKE=0
+      olculen min: SCK periyot 60.0 tWH 30.0 tWL 30.0 tCS 200.0 tCSS 120.0 tCSH(SCK^) 100.0 tCSH(SCKv) 70.0 tSU 30.0 tH 30.0 ns | byte ici en uzun SCK boslugu 60.0 ns
+    HATA: zamanlama ihlali 0 (beklenen T15(c) abort tCSH haric)
+    beklenen ihlal: tCSH 1 (T15(c) abort yolu); gerisi 0 olmali
+  FAIL  T24 fSCK, tWH/tWL, tCS, tCSS/tCSH, tSU/tH, mod, tPU, tRDP, HOLD, X ihlali = 0 (abort yolu beklenen tCSH haric)
+
+--- T25 komut / CS yapisi
+    HATA: yarim byte'li CS yalniz reset testlerinde
+    yarim byte'li CS: 0 (beklenen 5: T15 / T15(c) abort, T18-T20 reset)
+  FAIL  T25 tek komut / CS, bit sayilari, opcode, A15, sarma, WEL0 yazma = 0
+
+TOPLAM: 3 test gecti, 22 kaldi | zamanlama ihlali=0 (beklenen 1)  ->  SONUC: BASARISIZ
+../tb/tb_mr25h256_drv.v:825: $finish called at 1746492500 (10ps)
+exit=1
